@@ -1,0 +1,118 @@
+import { loadEnv, defineConfig } from '@medusajs/framework/utils'
+import pro from './pro.config'
+
+loadEnv(process.env.NODE_ENV || 'development', process.cwd())
+
+/*
+ * ClickShop store backend — one Medusa per store.
+ *
+ * Everything store-specific comes from the environment the store's process starts with
+ * (see env.example). Nothing here may depend on a value
+ * known only at build time: the artifact is built ONCE and started for every store.
+ *
+ * REDIS_URL being set is what turns on Redis: defineConfig() then wires the event bus, workflow engine, cache
+ * and locking to Redis by itself, and `redisUrl` below puts admin sessions there too. Unset (local dev) →
+ * in-memory modules.
+ *
+ * Payments: Medusa's built-in manual one (`pp_system_default`), plus any provider the `pro.config.ts` extension
+ * point adds (none in the plain store).
+ *
+ * Extension point: `pro.config.ts` (next to this file) may add modules and payment providers. It is a stub in the
+ * plain store; a hosting provider replaces it at build time.
+ */
+
+const backendUrl = (process.env.MEDUSA_BACKEND_URL || 'http://localhost:9000').replace(/\/$/, '')
+
+// Hosting may run each store as two processes from this one build: `server` (HTTP API + admin) and `worker`
+// (subscribers, scheduled jobs, workflows). Unset (local dev) = `shared`, one process doing both.
+const workerMode = (process.env.MEDUSA_WORKER_MODE || 'shared') as 'shared' | 'worker' | 'server'
+
+// Admin-session key prefix. Empty unless the store gets a prefixed login on a SHARED Redis.
+// ⚠️ A prefix alone does not make a shared Redis safe: workflow-engine-redis keeps fixed key names and the
+// fixed pub/sub channel `orchestrator:<workflowId>`, so two stores on one Redis cross workflows. Hosting
+// So when a prefix is set, every Redis name Medusa lets a config set carries it (event bus + workflow engine
+// queues, locking); hosting patches the few names a config cannot reach. No prefix (the docker kit, local dev)
+// = Medusa's defaults.
+const redisPrefix = process.env.MEDUSA_REDIS_PREFIX || ''
+const redisUrl = process.env.REDIS_URL
+const prefixedRedisModules =
+  redisUrl && redisPrefix
+    ? [
+        {
+          resolve: '@medusajs/medusa/event-bus-redis',
+          options: { redisUrl, queueOptions: { prefix: redisPrefix + 'bull' }, workerOptions: { prefix: redisPrefix + 'bull' } },
+        },
+        {
+          resolve: '@medusajs/medusa/workflow-engine-redis',
+          options: {
+            redis: { redisUrl, queueOptions: { prefix: redisPrefix + 'bull' }, workerOptions: { prefix: redisPrefix + 'bull' } },
+          },
+        },
+        {
+          resolve: '@medusajs/medusa/locking',
+          options: {
+            providers: [
+              {
+                resolve: '@medusajs/medusa/locking-redis',
+                id: 'locking-redis',
+                is_default: true,
+                options: { redisUrl, namespace: redisPrefix + 'lock:' },
+              },
+            ],
+          },
+        },
+      ]
+    : []
+
+// A store served over plain http (the docker kit on localhost, before HTTPS) cannot keep a `Secure` cookie, and
+// Medusa makes the admin session cookie Secure in production — the admin login would silently fail. Only then is
+// it relaxed; an https store (every hosted one) keeps Medusa's default.
+const plainHttp = /^http:\/\//i.test(process.env.MEDUSA_BACKEND_URL || '')
+
+module.exports = defineConfig({
+  projectConfig: {
+    databaseUrl: process.env.DATABASE_URL,
+    redisUrl,
+    redisPrefix,
+    workerMode,
+    ...(plainHttp ? { cookieOptions: { secure: false } } : {}),
+    http: {
+      storeCors: process.env.STORE_CORS!,
+      adminCors: process.env.ADMIN_CORS!,
+      authCors: process.env.AUTH_CORS!,
+      jwtSecret: process.env.JWT_SECRET,
+      cookieSecret: process.env.COOKIE_SECRET,
+    },
+  },
+  admin: {
+    // The worker unit never serves the admin; only the server does.
+    disable: process.env.DISABLE_MEDUSA_ADMIN === 'true',
+    // Same origin: LiteSpeed serves /app and /admin from this process under the store's own domain. Set
+    // explicitly so the admin bundle never bakes in whatever MEDUSA_BACKEND_URL the build machine had.
+    backendUrl: '/',
+    path: '/app',
+  },
+  modules: [
+    ...prefixedRedisModules,
+    ...pro.modules,
+    ...(pro.paymentProviders.length
+      ? [{ resolve: '@medusajs/medusa/payment', options: { providers: pro.paymentProviders } }]
+      : []),
+    {
+      resolve: '@medusajs/medusa/file',
+      options: {
+        providers: [
+          {
+            resolve: '@medusajs/medusa/file-local',
+            id: 'local',
+            options: {
+              upload_dir: process.env.STORE_UPLOAD_DIR || process.env.UPLOAD_DIR || 'static',
+              // Uploaded product images are public at https://<store domain>/static/… (proxied to this process).
+              backend_url: process.env.FILE_BACKEND_URL || `${backendUrl}/static`,
+            },
+          },
+        ],
+      },
+    },
+  ],
+})

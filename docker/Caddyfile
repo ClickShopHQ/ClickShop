@@ -1,0 +1,7 @@
+# One origin for everything, like a hosted store: the Medusa API, admin and uploads go to the backend, every
+# other path to the storefront.
+:80 {
+	@medusa path /store /store/* /admin /admin/* /auth /auth/* /app /app/* /static/* /hooks/* /health
+	reverse_proxy @medusa backend:9000
+	reverse_proxy storefront:8000
+}

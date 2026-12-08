@@ -1,0 +1,73 @@
+# Run a ClickShop store on one machine:  cp .env.example .env  (edit it)  &&  docker compose up -d --build
+# Then open $STORE_URL (the shop) and $STORE_URL/app (the admin). Details: README.md.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: clickshop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: clickshop
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clickshop -d clickshop"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+
+  backend:
+    build: { context: ., target: backend }
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    environment:
+      DATABASE_URL: postgres://clickshop:${POSTGRES_PASSWORD}@postgres:5432/clickshop?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      COOKIE_SECRET: ${COOKIE_SECRET:?set COOKIE_SECRET in .env}
+      MEDUSA_BACKEND_URL: ${STORE_URL}
+      STORE_CORS: ${STORE_URL}
+      ADMIN_CORS: ${STORE_URL}
+      AUTH_CORS: ${STORE_URL}
+      STORE_NAME: ${STORE_NAME}
+      STORE_DEFAULT_REGION: ${STORE_DEFAULT_REGION:-il}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      STORE_UPLOAD_DIR: /data/uploads
+    volumes:
+      - shared:/shared
+      - uploads:/data/uploads
+
+  storefront:
+    build: { context: ., target: storefront }
+    restart: unless-stopped
+    depends_on: [backend]
+    environment:
+      MEDUSA_INTERNAL_URL: http://backend:9000
+      STORE_BASE_URL: ${STORE_URL}
+      STORE_NAME: ${STORE_NAME}
+      STORE_DEFAULT_REGION: ${STORE_DEFAULT_REGION:-il}
+    volumes:
+      - shared:/shared:ro
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [backend, storefront]
+    ports:
+      - "${PORT:-8080}:80"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+
+volumes:
+  postgres:
+  redis:
+  shared:
+  uploads:

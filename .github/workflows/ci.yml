@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: |
+          (cd apps/backend && npx tsc --noEmit -p .)
+          (cd apps/storefront && npx tsc --noEmit -p .)
+      - name: Unit tests
+        run: cd apps/backend && pnpm test:unit
+      - name: Build backend
+        run: cd apps/backend && npx medusa build
+      - name: Build storefront
+        run: cd apps/storefront && npx next build

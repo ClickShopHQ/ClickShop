@@ -1,0 +1,84 @@
+# ClickShop
+
+An open-source online store: a [Medusa](https://medusajs.com) 2 backend (products, orders, payments, admin) and a
+Next.js 16 storefront. Hebrew (right-to-left) and English out of the box, with Israel defaults (ILS prices, an
+Israel region, flat shipping), and ready for any other country.
+
+ClickShop is the store that [ClickPress](https://click.press) hosting runs. This repository is the whole store:
+you can run it yourself, change it, and take it anywhere. MIT licensed.
+
+## Run it with Docker
+
+You need Docker with the compose plugin.
+
+```bash
+git clone https://github.com/ClickShopHQ/ClickShop.git
+cd ClickShop
+cp .env.example .env        # then edit .env: at least the passwords and secrets
+docker compose up -d --build
+```
+
+The first start builds the images and fills the database with a demo catalogue. It takes a few minutes.
+
+- The shop: <http://localhost:8080>
+- The admin: <http://localhost:8080/app> — sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
+
+Five containers run: Postgres 16, Redis 7, the backend, the storefront, and a small Caddy proxy that serves
+everything on one address (the shop at `/`, the Medusa API at `/store`, `/admin`, `/auth`, the admin at `/app`,
+uploaded images at `/static`).
+
+### Go live
+
+1. Point your domain at the server and set `STORE_URL=https://your-domain` in `.env`.
+2. Put HTTPS in front: either change `docker/Caddyfile` to `your-domain { … }` (Caddy then gets a certificate by
+   itself and you publish ports 80 and 443), or use the HTTPS proxy you already have.
+3. Change every `CHANGE-ME` value in `.env`, then `docker compose up -d --build`.
+4. In the admin: set your products, prices, regions, shipping and a payment provider
+   ([Medusa payment providers](https://docs.medusajs.com/resources/commerce-modules/payment/payment-provider)).
+
+### Hebrew
+
+The shop's texts follow `apps/storefront/src/content/locale.json`: `{ "lang": "he" }` gives Hebrew, right to left;
+no file (the default) gives English. Rebuild after changing it: `docker compose up -d --build storefront`.
+
+### Day to day
+
+- Logs: `docker compose logs -f backend storefront`
+- Update to a new release: `git pull && docker compose up -d --build` (database migrations run on start).
+- Back up: the `postgres` and `uploads` volumes.
+
+## Develop
+
+Node 22 and pnpm 10.
+
+```bash
+pnpm install
+cp apps/backend/env.example apps/backend/.env         # fill DATABASE_URL etc.
+cp apps/storefront/env.example apps/storefront/.env   # MEDUSA_PUBLISHABLE_KEY from the seed below
+cd apps/backend && npx medusa db:migrate && ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=… npx medusa exec ./src/scripts/clickshop-seed.ts
+pnpm dev
+```
+
+| Folder | What |
+|--------|------|
+| `apps/backend` | Medusa backend + admin (`medusa-config.ts`, custom API routes, the Israel seed) |
+| `apps/storefront` | Next.js storefront (pages, cart, checkout, account; texts in `src/lib/i18n`) |
+| `apps/storefront/AGENTS.md` | A guide to the storefront for AI coding agents (and people) |
+| `apps/*/src/pro`, `pro.config.ts`, `pro.next.js` | Extension points that do nothing in this repo (see below) |
+
+### Extension points
+
+The `src/pro` folders, `apps/backend/pro.config.ts` and `apps/storefront/pro.next.js` are empty slots for add-ons:
+extra payment providers, product reviews, home-page sections. In this repository they do nothing. ClickPress
+hosting fills them with its own add-ons when it builds a hosted store. You can fill them with your own code too.
+See `apps/storefront/src/pro/README.md`.
+
+## בעברית
+
+ClickShop היא חנות אונליין בקוד פתוח (MIT): צד שרת Medusa וחזית Next.js, עם עברית (מימין לשמאל) וברירות מחדל
+לישראל (מחירים בשקלים, אזור ישראל, משלוח במחיר קבוע). אפשר להריץ אותה לבד עם Docker (ההוראות למעלה), לשנות אותה
+ולקחת אותה לכל מקום. זו החנות שעליה רצות החנויות של ClickPress.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Built on [Medusa's DTC starter](https://github.com/medusajs/dtc-starter) (MIT).
