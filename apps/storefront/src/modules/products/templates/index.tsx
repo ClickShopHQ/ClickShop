@@ -11,6 +11,7 @@ import { notFound } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
 import type { StoreLang } from "@lib/i18n/types"
 import { ProductReviewsBlock, type ProductReviewsData } from "@pro/reviews"
+import { ProTrackEvent } from "@pro/track"
 
 type ProductTemplateProps = {
   product: HttpTypes.StoreProduct
@@ -32,8 +33,21 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
     return notFound()
   }
 
+  // "Viewed product" for the `@pro/track` slot: the cheapest variant's price.
+  const prices = (product.variants ?? [])
+    .map((v) => v.calculated_price?.calculated_amount)
+    .filter((n): n is number => typeof n === "number")
+  const viewPrice = prices.length ? Math.min(...prices) : undefined
+
   return (
     <>
+      <ProTrackEvent
+        event={{
+          type: "view_item",
+          item: { id: product.id, title: product.title ?? undefined, price: viewPrice },
+          currency: region.currency_code ?? "",
+        }}
+      />
       <div
         className="content-container  flex flex-col small:flex-row small:items-start py-6 relative"
         data-testid="product-container"

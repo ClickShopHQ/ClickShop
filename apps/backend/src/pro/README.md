@@ -5,5 +5,5 @@ payment providers and API middlewares; if you run the store yourself you can fil
 
 | File | Adds |
 |------|------|
-| `../../pro.config.ts` | Medusa modules + payment providers (merged in `medusa-config.ts`) |
+| `../../pro.config.ts` | Medusa modules + payment providers + auth providers and `authMethodsPerActor` (merged in `medusa-config.ts`) |
 | `middlewares.ts` | route middlewares (merged in `src/api/middlewares.ts`) |

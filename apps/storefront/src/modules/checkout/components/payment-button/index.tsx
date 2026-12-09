@@ -1,6 +1,11 @@
 "use client"
 
-import { isAdyen, isManual, isStripeLike } from "@lib/constants"
+import {
+  isAdyen,
+  isClickShopPayments,
+  isManual,
+  isStripeLike,
+} from "@lib/constants"
 import { placeOrder } from "@lib/data/cart"
 import { useStoreLang } from "@lib/i18n/context"
 import { checkoutTexts } from "@lib/i18n/texts/checkout"
@@ -12,6 +17,7 @@ import React, { useState } from "react"
 import ErrorMessage from "../error-message"
 import { getPaymentErrorMessage } from "@lib/util/payment-error"
 import AdyenPaymentButton from "./adyen-payment-button"
+import ClickShopPaymentButton from "./clickshop-payment-button"
 import { proPaymentButton } from "@pro/payment-button"
 
 type PaymentButtonProps = {
@@ -45,6 +51,14 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   }
 
   switch (true) {
+    case isClickShopPayments(paymentSession?.provider_id):
+      return (
+        <ClickShopPaymentButton
+          notReady={notReady}
+          cart={cart}
+          data-testid={dataTestId}
+        />
+      )
     case isStripeLike(paymentSession?.provider_id):
       return (
         <StripePaymentButton

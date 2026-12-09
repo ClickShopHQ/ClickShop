@@ -66,6 +66,21 @@ pnpm dev
 | `apps/storefront/AGENTS.md` | A guide to the storefront for AI coding agents (and people) |
 | `apps/*/src/pro`, `pro.config.ts`, `pro.next.js` | Extension points that do nothing in this repo (see below) |
 
+### Card payments through a ClickShop payments service (optional)
+
+The backend has an open connector for a ClickShop payments service, which runs the card processor (the store keeps
+no processor keys). Set both in the backend's environment (`.env` for the docker kit):
+
+| Variable | What |
+|----------|------|
+| `CLICKSHOP_PAYMENTS_URL` | The payments service's base URL |
+| `CLICKSHOP_PAYMENTS_TOKEN` | This store's token for that service |
+
+With both set, the provider `pp_clickshop_clickshop` is registered and offered at checkout in every region whose
+currency the service takes, while the service has it switched on (checked every minute). The buyer pays on the
+service's hosted page. Leave either empty and the store runs exactly as without it. Code:
+`apps/backend/src/modules/clickshop-payments`.
+
 ### Extension points
 
 The `src/pro` folders, `apps/backend/pro.config.ts` and `apps/storefront/pro.next.js` are empty slots for add-ons:

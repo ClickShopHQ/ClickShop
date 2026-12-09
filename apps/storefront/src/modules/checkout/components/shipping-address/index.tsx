@@ -8,6 +8,7 @@ import { mapKeys } from "lodash"
 import React, { useEffect, useMemo, useState } from "react"
 import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
+import { ProAddressFields } from "@pro/checkout"
 
 const ShippingAddress = ({
   customer,
@@ -217,6 +218,7 @@ const ShippingAddress = ({
           data-testid="shipping-phone-input"
         />
       </div>
+      <ProAddressFields cart={cart} />
     </>
   )
 }

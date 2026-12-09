@@ -10,6 +10,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { signup } from "@lib/data/customer"
 import { useStoreLang } from "@lib/i18n/context"
 import { accountTexts } from "@lib/i18n/texts/account"
+import { ProRegisterFields, ProSignInOptions } from "@pro/account"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -39,6 +40,7 @@ const Register = ({ setCurrentView }: Props) => {
           <strong>{message.email}</strong>. {t.verificationSentRegister}
         </div>
       )}
+      <ProSignInOptions />
       <form className="w-full flex flex-col" action={formAction}>
         <div className="flex flex-col w-full gap-y-2">
           <Input
@@ -83,6 +85,7 @@ const Register = ({ setCurrentView }: Props) => {
           error={message?.state === "error" ? message.error : null}
           data-testid="register-error"
         />
+        <ProRegisterFields />
         <span className="text-center text-ui-fg-base text-small-regular mt-6">
           {t.agreePrefix(storeName())}{" "}
           <LocalizedClientLink

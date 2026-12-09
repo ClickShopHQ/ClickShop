@@ -75,6 +75,15 @@ shows.
   components. It comes from the optional `src/content/locale.json` `{ "lang": "he" | "en" }` (missing →
   English; Hebrew is right-to-left).
 
+## Card payments (ClickShop payments connector)
+The checkout can offer card payments run by a ClickShop payments service: provider `pp_clickshop_clickshop`. The
+buyer clicks `ClickShopPaymentButton` (`src/modules/checkout/components/payment-button/`), goes to the hosted
+payment page in the session's `data.redirect_url`, and comes back to `/api/payment-return?provider=clickshop`,
+which places the order (the backend confirms the payment with the service first). It appears only when the
+backend has `CLICKSHOP_PAYMENTS_URL` and `CLICKSHOP_PAYMENTS_TOKEN` set and the service has it switched on —
+nothing to configure in the storefront. Keep that button branch and the `provider=clickshop` branch of the
+return route.
+
 ## Rules — breaking these breaks the store
 - **Never hardcode the backend URL, the publishable key, the store domain or the store name.** They are read
   at runtime in `src/lib/runtime-env.ts`; use that module. The same build runs on the preview link and the

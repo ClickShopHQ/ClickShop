@@ -15,5 +15,13 @@ with your own code:
 | `head.tsx` | extra `<link>` tags in `<head>` | root layout |
 | `reviews.tsx` | product reviews: page block, JSON-LD, card stars (server) | product page, product cards |
 | `reviews-client.tsx` | review stars on search/listing hits (client) | `store-hits` |
+| `body.tsx` | providers + floating widgets around the page (e.g. a cookie banner) | root layout |
+| `metadata.ts` | extra root metadata (e.g. site-verification `<meta>` tags) | root layout |
+| `footer.tsx` | an extra footer row | footer |
+| `account.tsx` | other ways to sign in; extra register inputs | login + register forms |
+| `checkout.tsx` | extra inputs on the checkout address step | `shipping-address` |
+| `form-metadata.ts` | metadata from those extra inputs (server) | `lib/data/customer`, `lib/data/cart` |
+| `track.tsx` | shop events: product view, add to cart, checkout, purchase | product page + actions, checkout, order confirmation |
+| `support-chat.tsx` | a floating chat bubble for shoppers (client) | `(main)` layout |
 
 Keep the exported names and types: the rest of the store imports them.

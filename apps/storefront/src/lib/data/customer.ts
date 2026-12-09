@@ -20,6 +20,7 @@ import {
   setAuthToken,
   setPendingCustomer,
 } from "./cookies"
+import { proCustomerMetadata } from "@pro/form-metadata"
 
 export type CustomerAuthState =
   | { state: "error"; error: string }
@@ -96,6 +97,7 @@ export async function signup(
     first_name: formData.get("first_name") as string,
     last_name: formData.get("last_name") as string,
     phone: formData.get("phone") as string,
+    metadata: proCustomerMetadata(formData),
   }
 
   try {
@@ -204,6 +206,7 @@ async function completeLogin(
           first_name: pending?.first_name,
           last_name: pending?.last_name,
           phone: pending?.phone,
+          ...(pending?.metadata && Object.keys(pending.metadata).length ? { metadata: pending.metadata } : {}),
         },
         {},
         { authorization: `Bearer ${token}` }

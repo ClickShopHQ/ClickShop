@@ -6,6 +6,7 @@ import { listCollections } from "@lib/data/collections";
 import { Text, clx } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
+import ProFooter from "@pro/footer";
 
 export default async function Footer() {
   const [{ collections }, productCategories] = await Promise.all([
@@ -176,6 +177,7 @@ export default async function Footer() {
             )}
           </div>
         </div>
+        <ProFooter />
         <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
             © {new Date().getFullYear()} {STORE_NAME}. All rights reserved.

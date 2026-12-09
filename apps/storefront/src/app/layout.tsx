@@ -3,12 +3,15 @@ import { browserConfig, noIndex, storeName } from "@lib/runtime-env"
 import { StoreLangProvider } from "@lib/i18n/context"
 import { getStoreLang, storeDir } from "@lib/i18n/lang"
 import ProHeadLinks from "@pro/head"
+import ProBody from "@pro/body"
+import { proMetadata } from "@pro/metadata"
 import { Metadata } from "next"
 import "styles/globals.css"
 
 // Runtime config (ClickPress): metadata depends on per-store env, so it is computed per render, not at build.
 export async function generateMetadata(): Promise<Metadata> {
   return {
+    ...(await proMetadata()),
     metadataBase: new URL(getBaseURL()),
     applicationName: storeName(),
     // A store on its temporary domain must not be indexed (STORE_NOINDEX=1), like WP's "discourage search engines".
@@ -38,7 +41,9 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       </head>
       <body>
         <StoreLangProvider lang={lang}>
-          <main className="relative">{props.children}</main>
+          <ProBody>
+            <main className="relative">{props.children}</main>
+          </ProBody>
         </StoreLangProvider>
       </body>
     </html>

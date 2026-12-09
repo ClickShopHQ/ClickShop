@@ -5,6 +5,12 @@ import PayPal from "@modules/common/icons/paypal"
 import { proPaymentInfo } from "@pro/payments"
 import React from "react"
 
+/* The ClickShop payments connector's provider id (backend `pp_<identifier>_<id>`). */
+export const CLICKSHOP_PROVIDER = "pp_clickshop_clickshop"
+
+export const isClickShopPayments = (providerId?: string) =>
+  providerId === CLICKSHOP_PROVIDER
+
 /* Map of payment provider_id to their title and icon. Add in any payment providers you want to use. */
 export const paymentInfoMap: Record<
   string,
@@ -28,6 +34,12 @@ export const paymentInfoMap: Record<
   },
   pp_system_default: {
     title: "Manual Payment",
+    icon: <CreditCard />,
+  },
+  // Card payments through a ClickShop payments service (backend src/modules/clickshop-payments): the buyer pays on a
+  // hosted page. Offered only when the backend has the connector configured.
+  [CLICKSHOP_PROVIDER]: {
+    title: "Credit card",
     icon: <CreditCard />,
   },
   // Add more payment providers here

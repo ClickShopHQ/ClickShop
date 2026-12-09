@@ -6,6 +6,7 @@ import Input from "@modules/common/components/input"
 import { useActionState } from "react"
 import { useStoreLang } from "@lib/i18n/context"
 import { accountTexts } from "@lib/i18n/texts/account"
+import { ProSignInOptions } from "@pro/account"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -33,6 +34,7 @@ const Login = ({ setCurrentView }: Props) => {
           <strong>{message.email}</strong>. {t.verificationSentLogin}
         </div>
       )}
+      <ProSignInOptions />
       <form className="w-full" action={formAction}>
         <div className="flex flex-col w-full gap-y-2">
           <Input

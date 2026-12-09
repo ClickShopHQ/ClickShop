@@ -41,6 +41,8 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       STORE_UPLOAD_DIR: /data/uploads
+      CLICKSHOP_PAYMENTS_URL: ${CLICKSHOP_PAYMENTS_URL:-}
+      CLICKSHOP_PAYMENTS_TOKEN: ${CLICKSHOP_PAYMENTS_TOKEN:-}
     volumes:
       - shared:/shared
       - uploads:/data/uploads

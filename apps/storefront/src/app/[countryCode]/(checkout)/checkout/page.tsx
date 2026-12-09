@@ -7,6 +7,7 @@ import CheckoutForm from "@modules/checkout/templates/checkout-form"
 import CheckoutSummary from "@modules/checkout/templates/checkout-summary"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { ProTrackEvent } from "@pro/track"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: checkoutTexts(getStoreLang()).metaTitle }
@@ -27,6 +28,21 @@ export default async function Checkout() {
         <CheckoutForm cart={cart} customer={customer} />
       </PaymentWrapper>
       <CheckoutSummary cart={cart} />
+      <ProTrackEvent
+        event={{
+          type: "begin_checkout",
+          cart_id: cart.id,
+          value: Number(cart.total ?? 0),
+          currency: cart.currency_code ?? "",
+          items: (cart.items ?? []).map((i) => ({
+              id: i.product_id ?? i.variant_id ?? i.id,
+              title: i.product_title ?? i.title ?? undefined,
+              variant_id: i.variant_id ?? undefined,
+              quantity: i.quantity,
+              price: Number(i.unit_price ?? 0),
+            })),
+        }}
+      />
     </div>
   )
 }

@@ -15,6 +15,7 @@ import {
 } from "./cookies"
 import { getRegion } from "./regions"
 import { getLocale } from "./locale-actions"
+import { proCartMetadata } from "@pro/form-metadata"
 
 /**
  * Retrieves a cart by its ID. If no ID is provided, it will use the cart ID from the cookies.
@@ -255,6 +256,28 @@ export async function initiatePaymentSession(
     .catch(medusaError)
 }
 
+export type InitiatePaymentResult =
+  | { ok: true; cart: HttpTypes.StorePaymentCollectionResponse }
+  | { ok: false; reason: "unavailable" | "failed" }
+
+/**
+ * initiatePaymentSession for client components, with the failure as a VALUE: a production build hides the message
+ * of an error thrown from a server action (the client only sees "Minified React error #441"), so a thrown reason
+ * can never reach the buyer. `unavailable` = the backend said this payment method cannot take payments now (e.g. a
+ * ClickShop payments store whose service refused it).
+ */
+export async function initiatePaymentSessionResult(
+  cart: HttpTypes.StoreCart,
+  data: HttpTypes.StoreInitializePaymentSession
+): Promise<InitiatePaymentResult> {
+  try {
+    return { ok: true, cart: await initiatePaymentSession(cart, data) }
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e)
+    return { ok: false, reason: /unavailable/i.test(msg) ? "unavailable" : "failed" }
+  }
+}
+
 export async function applyPromotions(codes: string[]) {
   const cartId = await getCartId()
 
@@ -359,6 +382,9 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       },
       email: formData.get("email"),
     } as any
+
+    const extra = proCartMetadata(formData)
+    if (extra) data.metadata = extra
 
     const sameAsBilling = formData.get("same_as_billing")
     if (sameAsBilling === "on") data.billing_address = data.shipping_address

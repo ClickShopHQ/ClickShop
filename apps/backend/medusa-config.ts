@@ -14,10 +14,11 @@ loadEnv(process.env.NODE_ENV || 'development', process.cwd())
  * and locking to Redis by itself, and `redisUrl` below puts admin sessions there too. Unset (local dev) →
  * in-memory modules.
  *
- * Payments: Medusa's built-in manual one (`pp_system_default`), plus any provider the `pro.config.ts` extension
- * point adds (none in the plain store).
+ * Payments: Medusa's built-in manual one (`pp_system_default`), the ClickShop payments connector when
+ * CLICKSHOP_PAYMENTS_URL + CLICKSHOP_PAYMENTS_TOKEN are set, plus any provider the `pro.config.ts` extension point
+ * adds (none in the plain store).
  *
- * Extension point: `pro.config.ts` (next to this file) may add modules and payment providers. It is a stub in the
+ * Extension point: `pro.config.ts` (next to this file) may add modules, payment providers and auth providers. It is a stub in the
  * plain store; a hosting provider replaces it at build time.
  */
 
@@ -69,6 +70,15 @@ const prefixedRedisModules =
 // it relaxed; an https store (every hosted one) keeps Medusa's default.
 const plainHttp = /^http:\/\//i.test(process.env.MEDUSA_BACKEND_URL || '')
 
+// ClickShop payments connector (src/modules/clickshop-payments): card payments run by a ClickShop payments service.
+// Registered only when both its URL and the store's token are set; otherwise the store runs exactly as without it.
+// id "clickshop" + identifier "clickshop" → provider `pp_clickshop_clickshop`, webhook /hooks/payment/clickshop_clickshop.
+const clickshopPayments =
+  process.env.CLICKSHOP_PAYMENTS_URL && process.env.CLICKSHOP_PAYMENTS_TOKEN
+    ? [{ resolve: './src/modules/clickshop-payments', id: 'clickshop' }]
+    : []
+const paymentProviders = [...clickshopPayments, ...pro.paymentProviders]
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -82,6 +92,7 @@ module.exports = defineConfig({
       authCors: process.env.AUTH_CORS!,
       jwtSecret: process.env.JWT_SECRET,
       cookieSecret: process.env.COOKIE_SECRET,
+      ...(pro.authMethodsPerActor ? { authMethodsPerActor: pro.authMethodsPerActor } : {}),
     },
   },
   admin: {
@@ -95,8 +106,17 @@ module.exports = defineConfig({
   modules: [
     ...prefixedRedisModules,
     ...pro.modules,
-    ...(pro.paymentProviders.length
-      ? [{ resolve: '@medusajs/medusa/payment', options: { providers: pro.paymentProviders } }]
+    // Extra auth providers from pro.config.ts (none in the plain store = Medusa's default email + password module).
+    ...(pro.authProviders.length
+      ? [
+          {
+            resolve: '@medusajs/medusa/auth',
+            options: { providers: [{ resolve: '@medusajs/medusa/auth-emailpass', id: 'emailpass' }, ...pro.authProviders] },
+          },
+        ]
+      : []),
+    ...(paymentProviders.length
+      ? [{ resolve: '@medusajs/medusa/payment', options: { providers: paymentProviders } }]
       : []),
     {
       resolve: '@medusajs/medusa/file',

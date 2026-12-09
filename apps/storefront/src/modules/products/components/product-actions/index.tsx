@@ -1,6 +1,7 @@
 "use client"
 
 import { addToCart } from "@lib/data/cart"
+import { trackShopEvent } from "@pro/track"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
@@ -37,6 +38,7 @@ const getDefaultVariant = (product: HttpTypes.StoreProduct) =>
 
 export default function ProductActions({
   product,
+  region,
   disabled,
   lang = "en",
 }: ProductActionsProps) {
@@ -130,6 +132,17 @@ export default function ProductActions({
       countryCode,
     })
     notifyCartUpdated()
+    trackShopEvent({
+      type: "add_to_cart",
+      item: {
+        id: product.id!,
+        title: product.title ?? undefined,
+        variant_id: selectedVariant.id,
+        quantity: 1,
+        price: selectedVariant.calculated_price?.calculated_amount ?? undefined,
+      },
+      currency: region.currency_code ?? "",
+    })
 
     setIsAdding(false)
   }

@@ -11,6 +11,7 @@ import OrderDetails from "@modules/order/components/order-details"
 import ShippingDetails from "@modules/order/components/shipping-details"
 import PaymentDetails from "@modules/order/components/payment-details"
 import { HttpTypes } from "@medusajs/types"
+import { ProTrackEvent } from "@pro/track"
 
 type OrderCompletedTemplateProps = {
   order: HttpTypes.StoreOrder
@@ -28,6 +29,21 @@ export default async function OrderCompletedTemplate({
     <div className="py-6 min-h-[calc(100vh-64px)]">
       <div className="content-container flex flex-col justify-center items-center gap-y-10 max-w-4xl h-full w-full">
         {isOnboarding && <OnboardingCta orderId={order.id} />}
+        <ProTrackEvent
+          event={{
+            type: "purchase",
+            order_id: order.id,
+            value: Number(order.total ?? 0),
+            currency: order.currency_code ?? "",
+            items: (order.items ?? []).map((i) => ({
+              id: i.product_id ?? i.variant_id ?? i.id,
+              title: i.product_title ?? i.title ?? undefined,
+              variant_id: i.variant_id ?? undefined,
+              quantity: i.quantity,
+              price: Number(i.unit_price ?? 0),
+            })),
+          }}
+        />
         <div
           className="flex flex-col gap-4 max-w-4xl h-full bg-white w-full py-10"
           data-testid="order-complete-container"

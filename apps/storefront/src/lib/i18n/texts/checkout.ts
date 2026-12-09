@@ -80,6 +80,10 @@ const en = {
   paymentCancelled: "The payment was cancelled. You can try again.",
   paymentNotConfirmed:
     "We could not confirm the payment yet. If money was taken, the order will be confirmed by email in a few minutes; otherwise please try again.",
+  // hosted payment page (ClickShop payments connector)
+  securePaymentContinue: "Continue to secure payment",
+  securePaymentHint: "You will be taken to a secure payment page to pay, then brought back here.",
+  paymentsUnavailable: "Card payments are unavailable right now. Please try again later or choose another payment method.",
 
   // summary / discount code
   inYourCart: "In your Cart",
@@ -169,6 +173,9 @@ const he: typeof en = {
   paymentCancelled: "התשלום בוטל. אפשר לנסות שוב.",
   paymentNotConfirmed:
     "עדיין לא הצלחנו לאשר את התשלום. אם חויב כסף, ההזמנה תאושר במייל בעוד כמה דקות; אחרת נסו שוב.",
+  securePaymentContinue: "המשך לתשלום מאובטח",
+  securePaymentHint: "תועברו לדף תשלום מאובטח, ואחרי התשלום תחזרו לכאן.",
+  paymentsUnavailable: "תשלום בכרטיס אינו זמין כרגע. נסו שוב מאוחר יותר או בחרו אמצעי תשלום אחר.",
 
   inYourCart: "בסל שלך",
   addPromotionCodes: "הוספת קוד קופון",

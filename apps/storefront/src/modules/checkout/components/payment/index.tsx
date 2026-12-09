@@ -1,7 +1,10 @@
 "use client"
 import { RadioGroup } from "@headlessui/react"
 import { getPaymentInfo, isStripeLike } from "@lib/constants"
-import { initiatePaymentSession } from "@lib/data/cart"
+import {
+  initiatePaymentSession,
+  initiatePaymentSessionResult,
+} from "@lib/data/cart"
 import { useStoreLang } from "@lib/i18n/context"
 import { checkoutTexts } from "@lib/i18n/texts/checkout"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
@@ -89,9 +92,18 @@ const Payment = ({
         activeSession?.provider_id === selectedPaymentMethod
 
       if (!checkActiveSession) {
-        await initiatePaymentSession(cart, {
+        // As a value, not a throw: production hides a server action's error message from the client.
+        const r = await initiatePaymentSessionResult(cart, {
           provider_id: selectedPaymentMethod,
         })
+        if (!r.ok) {
+          setError(
+            r.reason === "unavailable"
+              ? t.paymentsUnavailable
+              : t.couldNotProcessPayment
+          )
+          return
+        }
       }
 
       if (!shouldInputPaymentDetails) {

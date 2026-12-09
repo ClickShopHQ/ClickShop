@@ -33,6 +33,34 @@ export async function GET(req: NextRequest) {
     return pro
   }
 
+  // ClickShop payments: the payments service sends the buyer back here from its hosted page. The URL proves
+  // nothing: completing the cart makes the backend ask the service whether this session was really paid, in full.
+  // The cart is the one this browser holds (its cart cookie); the URL never sets it. Refresh / back are safe — a
+  // completed cart returns its order. If the buyer never gets here, the service completes the order itself.
+  if (searchParams.get("provider") === "clickshop") {
+    const result = searchParams.get("result")
+    const backToPayment = (why: string) =>
+      NextResponse.redirect(
+        `${origin}${prefix}/checkout?${new URLSearchParams({ step: "payment", payment_error: why })}`
+      )
+    if (result === "cancel") {
+      return backToPayment("clickshop_cancelled")
+    }
+    if (result !== "success") {
+      return backToPayment("clickshop_failed")
+    }
+    const clickshopCart = await getCartId()
+    if (clickshopCart) {
+      try {
+        // Redirects to the order confirmation when the backend confirms the payment.
+        await placeOrder(clickshopCart)
+      } catch (error) {
+        unstable_rethrow(error)
+      }
+    }
+    return backToPayment("clickshop_not_confirmed")
+  }
+
   // Adyen returns the shopper here after a redirect, for example to their bank's
   // authentication page, with the result to submit to the payment session.
   const redirectResult = searchParams.get("redirectResult")

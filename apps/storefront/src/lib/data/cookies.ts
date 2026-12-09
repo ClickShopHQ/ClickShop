@@ -82,6 +82,8 @@ export type PendingCustomer = {
   first_name?: string
   last_name?: string
   phone?: string
+  /** From the register form's extra inputs (src/pro/form-metadata.ts); none in the plain store. */
+  metadata?: Record<string, unknown>
 }
 
 // During the email verification flow the customer record isn't created until
