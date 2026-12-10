@@ -19,7 +19,16 @@ const nextConfig = {
   // ClickShop: a store's build runs in a container with a process limit and the store's own CPU share. Next.js
   // otherwise starts one build worker per HOST cpu (31 on a 32-core machine) and the build dies with "can't spawn
   // worker thread". Keep this when editing the file.
-  experimental: { cpus: 2, workerThreads: false },
+  experimental: {
+    cpus: 2,
+    workerThreads: false,
+    // How long a page fetched ahead of a click (viewport / hover prefetch) is reused in the browser: 60 s, the same
+    // as the server's catalogue cache (src/lib/data/cookies.ts), instead of Next's 5 min — so a product or price the
+    // owner just changed is not hidden by the browser's copy for longer than by the server's.
+    staleTimes: { static: 60 },
+    // Lets <Link unstable_dynamicOnHover> (LocalizedClientLink) fetch a per-request page in full on hover/touch.
+    dynamicOnHover: true,
+  },
   // Self-contained server (server.js + traced node_modules) — what runs in production.
   output: "standalone",
   // Trace from the template's own root, not the surrounding monorepo (which has its own lockfile).

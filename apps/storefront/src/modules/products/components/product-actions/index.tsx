@@ -15,7 +15,6 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import { productTexts, type ProductLang } from "@modules/products/texts"
-import { useRouter } from "next/navigation"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
@@ -43,7 +42,6 @@ export default function ProductActions({
   lang = "en",
 }: ProductActionsProps) {
   const t = productTexts(lang)
-  const router = useRouter()
   const pathname = usePathname()
   // Preselected on the server so the form posts a valid variant without JavaScript.
   // The page is statically rendered, so `?v_id=` is applied after hydration.
@@ -108,7 +106,9 @@ export default function ProductActions({
       params.delete("v_id")
     }
 
-    router.replace(pathname + "?" + params.toString())
+    // The browser's own history API, not router.replace: Next keeps useSearchParams in sync with it, and the page
+    // (statically rendered, the variant is chosen in the browser) needs no new server render for a ?v_id= change.
+    window.history.replaceState(null, "", pathname + "?" + params.toString())
   }, [selectedVariant, isValidVariant, isUrlVariantApplied])
 
   const inStock = useMemo(

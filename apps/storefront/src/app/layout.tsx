@@ -4,6 +4,7 @@ import { StoreLangProvider } from "@lib/i18n/context"
 import { getStoreLang, storeDir } from "@lib/i18n/lang"
 import ProHeadLinks from "@pro/head"
 import ProBody from "@pro/body"
+import NavigationProgress from "@modules/common/components/navigation-progress"
 import { proMetadata } from "@pro/metadata"
 import { Metadata } from "next"
 import "styles/globals.css"
@@ -41,6 +42,8 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       </head>
       <body>
         <StoreLangProvider lang={lang}>
+          {/* instant feedback on every click: a top bar until the next page is on screen */}
+          <NavigationProgress />
           <ProBody>
             <main className="relative">{props.children}</main>
           </ProBody>
