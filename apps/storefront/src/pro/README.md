@@ -23,5 +23,6 @@ with your own code:
 | `form-metadata.ts` | metadata from those extra inputs (server) | `lib/data/customer`, `lib/data/cart` |
 | `track.tsx` | shop events: product view, add to cart, checkout, purchase | product page + actions, checkout, order confirmation |
 | `support-chat.tsx` | a floating chat bubble for shoppers (client) | `(main)` layout |
+| `middleware.ts` | requests the store's country routing must leave alone (extra pages) | `src/middleware.ts` |
 
 Keep the exported names and types: the rest of the store imports them.

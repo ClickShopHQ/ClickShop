@@ -32,6 +32,8 @@ const en = {
   close: "Close",
   related: "Related products",
   relatedText: "You might also want to check out these products.",
+  priceFrom: "From ",
+  priceOriginal: "Original: ",
 }
 
 const he: typeof en = {
@@ -58,6 +60,8 @@ const he: typeof en = {
   close: "סגירה",
   related: "מוצרים קשורים",
   relatedText: "אולי יעניינו אותך גם המוצרים האלה.",
+  priceFrom: "החל מ-",
+  priceOriginal: "במקום: ",
 }
 
 export const productTexts = (lang: ProductLang = "en") => (lang === "he" ? he : en)

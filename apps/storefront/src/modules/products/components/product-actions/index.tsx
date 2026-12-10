@@ -196,7 +196,7 @@ export default function ProductActions({
             )}
           </div>
 
-          <ProductPrice product={product} variant={selectedVariant} />
+          <ProductPrice product={product} variant={selectedVariant} lang={lang} />
 
           {selectedVariant && isValidVariant && (
             <p

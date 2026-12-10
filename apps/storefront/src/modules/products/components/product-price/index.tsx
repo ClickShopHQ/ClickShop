@@ -2,14 +2,18 @@ import { clx } from "@modules/common/components/ui"
 
 import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
+import { productTexts, type ProductLang } from "@modules/products/texts"
 
 export default function ProductPrice({
   product,
   variant,
+  lang = "en",
 }: {
   product: HttpTypes.StoreProduct
   variant?: HttpTypes.StoreProductVariant
+  lang?: ProductLang
 }) {
+  const t = productTexts(lang)
   const { cheapestPrice, variantPrice } = getProductPrice({
     product,
     variantId: variant?.id,
@@ -28,7 +32,7 @@ export default function ProductPrice({
           "text-ui-fg-interactive": selectedPrice.price_type === "sale",
         })}
       >
-        {!variant && "From "}
+        {!variant && t.priceFrom}
         <span
           data-testid="product-price"
           data-value={selectedPrice.calculated_price_number}
@@ -39,7 +43,7 @@ export default function ProductPrice({
       {selectedPrice.price_type === "sale" && (
         <>
           <p>
-            <span className="text-ui-fg-subtle">Original: </span>
+            <span className="text-ui-fg-subtle">{t.priceOriginal}</span>
             <span
               className="line-through"
               data-testid="original-product-price"
@@ -49,7 +53,7 @@ export default function ProductPrice({
             </span>
           </p>
           <span className="text-ui-fg-interactive">
-            -{selectedPrice.percentage_diff}%
+            <bdi dir="ltr">-{selectedPrice.percentage_diff}%</bdi>
           </span>
         </>
       )}

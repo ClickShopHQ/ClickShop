@@ -40,12 +40,13 @@ services:
       STORE_DEFAULT_REGION: ${STORE_DEFAULT_REGION:-il}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      STORE_UPLOAD_DIR: /data/uploads
       CLICKSHOP_PAYMENTS_URL: ${CLICKSHOP_PAYMENTS_URL:-}
       CLICKSHOP_PAYMENTS_TOKEN: ${CLICKSHOP_PAYMENTS_TOKEN:-}
     volumes:
       - shared:/shared
-      - uploads:/data/uploads
+      # Uploaded product images. Medusa serves /static only from the server's own static/ folder, so the
+      # volume is mounted exactly there (an upload dir anywhere else is written but never served).
+      - uploads:/app/apps/backend/.medusa/server/static
 
   storefront:
     build: { context: ., target: storefront }

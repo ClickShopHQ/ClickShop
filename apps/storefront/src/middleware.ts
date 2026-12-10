@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { isAbsoluteUrl, matchContentRedirect, matchShopifyPath } from "@lib/content-redirects"
 import { defaultRegion, medusaBaseUrl, publishableKey, serverEnv } from "@lib/runtime-env"
+import { proMiddleware } from "@pro/middleware"
 
 /**
  * An INTERNAL rewrite target: the same request with another pathname (query kept).   (D6 in the contract)
@@ -156,6 +157,10 @@ export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.includes(".")) {
     return NextResponse.next()
   }
+
+  // Extension point (src/pro/middleware.ts): pages outside the shop's country routing. The plain store has none.
+  const pro = proMiddleware(request)
+  if (pro) return pro
 
   const cacheIdCookie = request.cookies.get("_medusa_cache_id")
   const cacheId = cacheIdCookie?.value || crypto.randomUUID()
