@@ -79,6 +79,19 @@ async function pageCacheRequest(
   return { init: { request: { headers } }, bypass: !!bypassId }
 }
 
+/**
+ * The request with any `__prerender_bypass` cookie the visitor sent removed, plus the init that forwards exactly
+ * those headers (Next forwards the ORIGINAL headers unless told otherwise). Nothing to remove → the request as is.
+ */
+function withoutVisitorBypass(request: NextRequest): { request: NextRequest; init?: { request: { headers: Headers } } } {
+  const cookie = cookieHeaderWithBypass(request.headers.get("cookie"), null)
+  if (cookie === null) return { request }
+  const headers = new Headers(request.headers)
+  if (cookie) headers.set("cookie", cookie)
+  else headers.delete("cookie")
+  return { request: new NextRequest(request, { headers }), init: { request: { headers } } }
+}
+
 async function getRegionMap(cacheId: string) {
   const { regionMap, regionMapUpdated } = regionMapCache
 
@@ -193,9 +206,13 @@ const decodeSafe = (p: string) => {
 /**
  * Middleware to handle region selection and onboarding status.
  */
-export async function middleware(request: NextRequest) {
+export async function middleware(incoming: NextRequest) {
+  // A visitor never decides the page-cache bypass: Next's draft cookie they sent is dropped on EVERY branch below
+  // (static files, the pro pages, the shop's pages), not only where the settings are read.
+  const clean = withoutVisitorBypass(incoming)
+  const request = clean.request
   if (request.nextUrl.pathname.includes(".")) {
-    return NextResponse.next()
+    return NextResponse.next(clean.init)
   }
 
   // Extension point (src/pro/middleware.ts): pages outside the shop's country routing. The plain store has none.
@@ -224,10 +241,11 @@ export async function middleware(request: NextRequest) {
   // crawlers get the storefront content directly from the root URL.
   if (urlHasCountry || request.nextUrl.pathname === "/") {
     const cache = await pageCacheRequest(request, country)
+    const init = cache.init ?? clean.init
     const response = urlHasCountry
-      ? NextResponse.next(cache.init)
+      ? NextResponse.next(init)
       : // ClickPress (D6): must stay an INTERNAL rewrite — see withPath() and patches/next@16.3.8.patch.
-        NextResponse.rewrite(withPath(request, `/${country}`), cache.init)
+        NextResponse.rewrite(withPath(request, `/${country}`), init)
     // What the hosting panel's cache check reads: "bypass" = rendered fresh for this request, "cache" = may be cached.
     response.headers.set("x-clickshop-cache", cache.bypass ? "bypass" : "cache")
     if (!cacheIdCookie) {

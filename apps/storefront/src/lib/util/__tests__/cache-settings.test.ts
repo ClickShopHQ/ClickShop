@@ -21,7 +21,7 @@ const req = (pathname: string, query: string[] = [], cookies: string[] = []) => 
 
 test("no settings = today's behaviour: on, 60 s, query strings cached, no rules", () => {
   for (const raw of [null, undefined, "x", 5, [], {}]) {
-    assert.deepEqual(normalizeCacheSettings(raw), { enabled: true, dev_mode: false, ttl: 60, query_mode: "all", rules: [] })
+    assert.deepEqual(normalizeCacheSettings(raw), { enabled: true, dev_mode: false, dev_mode_until: null, ttl: 60, query_mode: "all", rules: [] })
   }
   assert.equal(cacheBypassReason(normalizeCacheSettings(null), req("/il/products/a", ["utm_source"], ["x"])), null)
 })
@@ -41,16 +41,23 @@ test("off: every page request skips the cache", () => {
   assert.equal(cacheBypassReason(s, req("/il/products/a")), "off")
 })
 
-test("development mode: every page skips the cache; the saved settings stay as they are", () => {
+test("development mode: every page skips the cache until dev_mode_until; the saved settings stay as they are", () => {
+  const now = 1_800_000_000_000
   const saved = { enabled: true, ttl: 3600, query_mode: "never", rules: [{ type: "cookie", value: "vip" }] }
-  const dev = normalizeCacheSettings({ ...saved, dev_mode: true })
-  assert.equal(cacheBypassReason(dev, req("/il")), "dev")
-  assert.equal(cacheBypassReason(dev, req("/il/products/a")), "dev")
-  const back = normalizeCacheSettings({ ...saved, dev_mode: false })
-  assert.deepEqual(back, { ...normalizeCacheSettings(saved), dev_mode: false })
+  const dev = normalizeCacheSettings({ ...saved, dev_mode: true, dev_mode_until: now + 3 * 3600e3 })
+  assert.equal(cacheBypassReason(dev, req("/il"), now), "dev")
+  assert.equal(cacheBypassReason(dev, req("/il/products/a"), now + 3 * 3600e3 - 1), "dev")
+  // it ends by itself: at / after the end time it counts as off, the saved settings apply again
+  assert.equal(cacheBypassReason(dev, req("/il"), now + 3 * 3600e3), null)
+  assert.equal(cacheBypassReason(dev, req("/il", ["utm_source"]), now + 4 * 3600e3), "query")
+  // no end time / a bad one = not development mode
+  assert.equal(normalizeCacheSettings({ dev_mode: true }).dev_mode, false)
+  assert.equal(normalizeCacheSettings({ dev_mode: true, dev_mode_until: "soon" }).dev_mode, false)
+  assert.equal(cacheBypassReason(normalizeCacheSettings({ dev_mode: true }), req("/il"), now), null)
+  const back = normalizeCacheSettings({ ...saved, dev_mode: false, dev_mode_until: now })
+  assert.deepEqual(back, { ...normalizeCacheSettings(saved), dev_mode: false, dev_mode_until: null })
   assert.equal(back.ttl, 3600)
-  assert.equal(cacheBypassReason(back, req("/il")), null)
-  assert.equal(normalizeCacheSettings({ dev_mode: "yes" }).dev_mode, false)
+  assert.equal(normalizeCacheSettings({ dev_mode: "yes", dev_mode_until: now }).dev_mode, false)
 })
 
 test("query never: any query string skips the cache, Next's own _rsc does not", () => {

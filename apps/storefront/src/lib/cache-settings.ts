@@ -8,7 +8,9 @@
  * What they mean (the storefront's only page cache is Next's own ISR cache):
  * - `enabled: false`        → every page is rendered fresh, for every visitor.
  * - `dev_mode: true`        → the same, for a while (the owner is working on the store), WITHOUT touching the
- *                             saved settings: turning it off returns to exactly what was set.
+ *                             saved settings: turning it off returns to exactly what was set. It ends by itself at
+ *                             `dev_mode_until` (epoch ms; the panel sets now + 3 h, like Cloudflare's development mode)
+ *                             — no job turns it off: after that time it simply counts as off. No valid time = off.
  * - `ttl` (seconds)         → how long a cached page and its catalogue data are kept before Next renders them again.
  *                             Stale-while-revalidate: the first visitor after that still gets the old copy once.
  * - `query_mode: "never"`   → a request with a query string (?utm_source=…) is rendered fresh. "all" (default) =
@@ -28,6 +30,8 @@ export type CacheRule = { type: CacheRuleType; value: string }
 export type CacheSettings = {
   enabled: boolean
   dev_mode: boolean
+  /** epoch ms; development mode counts only while now < this. null = not in development mode. */
+  dev_mode_until: number | null
   ttl: number
   query_mode: "all" | "never"
   rules: CacheRule[]
@@ -44,6 +48,7 @@ export const MAX_RULE_LENGTH = 200
 export const DEFAULT_CACHE_SETTINGS: CacheSettings = Object.freeze({
   enabled: true,
   dev_mode: false,
+  dev_mode_until: null,
   ttl: DEFAULT_TTL_SECONDS,
   query_mode: "all",
   rules: [],
@@ -72,9 +77,12 @@ export function normalizeCacheSettings(raw: unknown): CacheSettings {
     seen.add(k)
     rules.push(rule)
   }
+  // development mode needs a real end time; one without (or a bad one) is not development mode
+  const devOn = r.dev_mode === true && typeof r.dev_mode_until === "number" && Number.isFinite(r.dev_mode_until)
   return {
     enabled: r.enabled !== false,
-    dev_mode: r.dev_mode === true,
+    dev_mode: devOn,
+    dev_mode_until: devOn ? (r.dev_mode_until as number) : null,
     ttl,
     query_mode: r.query_mode === "never" ? "never" : "all",
     rules,
@@ -113,9 +121,9 @@ export type CacheRequest = {
 export type BypassReason = "off" | "dev" | "query" | "rule" | null
 
 /** Pure: should this request skip the page cache, and why. null = serve from cache (today's behaviour). */
-export function cacheBypassReason(s: CacheSettings, req: CacheRequest): BypassReason {
+export function cacheBypassReason(s: CacheSettings, req: CacheRequest, now: number = Date.now()): BypassReason {
   if (!s.enabled) return "off"
-  if (s.dev_mode) return "dev"
+  if (s.dev_mode && s.dev_mode_until !== null && now < s.dev_mode_until) return "dev"
   const query = Array.from(req.query).filter((k) => !INTERNAL_QUERY.has(k))
   if (s.query_mode === "never" && query.length > 0) return "query"
   if (!s.rules.length) return null
