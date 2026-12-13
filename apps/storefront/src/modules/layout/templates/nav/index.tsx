@@ -1,4 +1,5 @@
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
+import { storeSettings } from "@lib/store-settings"
 import { Suspense } from "react"
 
 import { getMenus } from "@lib/content"
@@ -67,7 +68,7 @@ export default async function Nav() {
               className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
               data-testid="nav-store-link"
             >
-              {STORE_NAME}
+              <StoreBrand />
             </LocalizedClientLink>
           </div>
 
@@ -100,4 +101,13 @@ export default async function Nav() {
       </header>
     </div>
   )
+}
+
+/** The store's logo when one is set (a runtime setting), else its name. */
+function StoreBrand() {
+  const logo = storeSettings().logo
+  const name = storeName()
+  if (!logo) return <>{name}</>
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={logo} alt={name} className="h-9 w-auto max-w-[180px] object-contain" data-testid="nav-store-logo" />
 }

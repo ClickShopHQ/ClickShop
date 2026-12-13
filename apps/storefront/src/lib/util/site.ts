@@ -4,6 +4,8 @@ import { headers } from "next/headers"
 import { defaultRegion, storeBaseUrl, storeName } from "@lib/runtime-env"
 
 // Read at module load on the SERVER at runtime (the artifact is built once for every store).
+// Frozen at the first import: kept for older design overlays only — new code calls `storeName()`, which follows the
+// store's runtime setting (lib/store-settings.ts).
 export const STORE_NAME = storeName()
 
 export const DEFAULT_COUNTRY_CODE = defaultRegion()

@@ -85,6 +85,8 @@ export default async function initial_data_seed({
             {
               currency_code: "ils",
               is_default: true,
+              // Israeli shops show prices with VAT (Medusa price preference for the currency).
+              is_tax_inclusive: true,
             },
             {
               currency_code: "usd",
@@ -105,6 +107,8 @@ export default async function initial_data_seed({
           name: "Israel",
           currency_code: "ils",
           countries,
+          // The region's price preference wins over the currency's: prices include VAT here too.
+          is_tax_inclusive: true,
           payment_providers: ["pp_system_default"],
           metadata: DEFAULT_REGION_STORE_POLICIES,
         },
@@ -119,6 +123,8 @@ export default async function initial_data_seed({
     input: countries.map((country_code) => ({
       country_code,
       provider_id: "tp_system",
+      // Without a default rate every order's tax_total is 0. Israel's VAT is 18% (since 2025-01-01).
+      default_tax_rate: { rate: 18, code: "vat", name: "VAT" },
     })),
   });
   logger.info("Finished seeding tax regions.");

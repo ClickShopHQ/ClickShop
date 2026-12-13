@@ -123,7 +123,8 @@ module.exports = defineConfig({
       options: {
         providers: [
           {
-            resolve: '@medusajs/medusa/file-local',
+            // Medusa's file-local + 400/800/1600 px WebP copies of each public image (src/modules/file-local-resized).
+            resolve: './src/modules/file-local-resized',
             id: 'local',
             options: {
               upload_dir: process.env.STORE_UPLOAD_DIR || process.env.UPLOAD_DIR || 'static',

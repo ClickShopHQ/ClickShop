@@ -24,5 +24,6 @@ with your own code:
 | `track.tsx` | shop events: product view, add to cart, checkout, purchase | product page + actions, checkout, order confirmation |
 | `support-chat.tsx` | a floating chat bubble for shoppers (client) | `(main)` layout |
 | `middleware.ts` | requests the store's country routing must leave alone (extra pages) | `src/middleware.ts` |
+| `store-settings.ts` | load settings the owner changes while the store runs (language, name, logo — `lib/store-settings.ts`) | root layout |
 
 Keep the exported names and types: the rest of the store imports them.

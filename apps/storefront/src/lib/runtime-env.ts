@@ -11,6 +11,8 @@
  * SAME ORIGIN in the browser: LiteSpeed on the VM proxies /store, /auth, /admin … to the Medusa process.
  */
 
+import { storeSettings } from "@lib/store-settings"
+
 export type BrowserStoreConfig = {
   publishableKey: string
   storeName: string
@@ -52,9 +54,10 @@ export const defaultRegion = (): string => {
   return (serverEnv("STORE_DEFAULT_REGION") || "il").toLowerCase()
 }
 
+/** The store's name: the runtime setting a hosting add-on may load (lib/store-settings.ts), else STORE_NAME. */
 export const storeName = (): string => {
   if (isBrowser()) return window.__STORE__?.storeName || "Store"
-  return serverEnv("STORE_NAME") || "Store"
+  return storeSettings().name || serverEnv("STORE_NAME") || "Store"
 }
 
 /** STORE_NOINDEX=1 while the store lives on a temporary domain (same idea as WP's "discourage search engines"). */

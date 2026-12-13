@@ -1,24 +1,40 @@
 import { Metadata } from "next"
 
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
+import { storeSettings } from "@lib/store-settings"
 import { PlaceholderNotice, PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `How to contact ${STORE_NAME}.`,
+export function generateMetadata(): Metadata {
+  return { title: "Contact", description: `How to contact ${storeName()}.` }
 }
 
 export default function ContactPage() {
+  // the owner's contact details, when a hosting add-on loaded them (lib/store-settings.ts)
+  const { email, phone } = storeSettings().contact ?? { email: null, phone: null }
   return (
     <PolicyPage title="Contact">
-      <PlaceholderNotice />
+      {!email && !phone && <PlaceholderNotice />}
       <p>
-        Questions about an order, shipping or returns? Contact {STORE_NAME}{" "}
+        Questions about an order, shipping or returns? Contact {storeName()}{" "}
         customer service and include your order number.
       </p>
+      {(email || phone) && (
+        <ul data-testid="contact-details">
+          {email && (
+            <li>
+              Email: <a href={`mailto:${email}`}>{email}</a>
+            </li>
+          )}
+          {phone && (
+            <li>
+              Phone: <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} dir="ltr">{phone}</a>
+            </li>
+          )}
+        </ul>
+      )}
     </PolicyPage>
   )
 }

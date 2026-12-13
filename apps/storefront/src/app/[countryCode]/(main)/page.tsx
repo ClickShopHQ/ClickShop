@@ -5,7 +5,8 @@ import Hero from "@modules/home/components/hero"
 import { listCollections } from "@lib/data/collections"
 import { getRegion, listRegions } from "@lib/data/regions"
 import { toJsonLd } from "@lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
+import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
 import ProHomeSections from "@pro/home"
 
@@ -19,8 +20,8 @@ export async function generateMetadata(props: {
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
 
   return {
-    title: STORE_NAME,
-    description: `Shop online at ${STORE_NAME}.`,
+    title: storeName(),
+    description: `Shop online at ${storeName()}.`,
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {
@@ -60,7 +61,7 @@ export default async function Home(props: {
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: STORE_NAME,
+      name: storeName(),
       url: origin,
       ...(returnPolicies.length
         ? { hasMerchantReturnPolicy: returnPolicies }
@@ -69,7 +70,7 @@ export default async function Home(props: {
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: STORE_NAME,
+      name: storeName(),
       url: homeUrl,
       potentialAction: {
         "@type": "SearchAction",

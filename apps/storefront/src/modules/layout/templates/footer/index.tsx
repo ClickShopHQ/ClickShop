@@ -1,4 +1,4 @@
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { getMenus, type MenuItem } from "@lib/content"
 import MenuLink from "@modules/content/components/menu-link"
 import { listCategories } from "@lib/data/categories";
@@ -28,7 +28,7 @@ export default async function Footer() {
               href="/"
               className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
             >
-              {STORE_NAME}
+              {storeName()}
             </LocalizedClientLink>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
@@ -180,7 +180,7 @@ export default async function Footer() {
         <ProFooter />
         <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
-            © {new Date().getFullYear()} {STORE_NAME}. All rights reserved.
+            © {new Date().getFullYear()} {storeName()}. All rights reserved.
           </Text>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getPage, htmlToText } from "@lib/content"
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import ContentHtml from "@modules/content/components/content-html"
 import { PolicyPage } from "@modules/policies/templates"
 
@@ -19,7 +19,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
   return {
-    title: page.seo?.title || `${page.title} | ${STORE_NAME}`,
+    title: page.seo?.title || `${page.title} | ${storeName()}`,
     description: page.seo?.description || htmlToText(page.body_html) || undefined,
   }
 }

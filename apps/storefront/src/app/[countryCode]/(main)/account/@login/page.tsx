@@ -1,4 +1,4 @@
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { Metadata } from "next"
 import { getStoreLang } from "@lib/i18n/lang"
 import { accountTexts } from "@lib/i18n/texts/account"
@@ -9,7 +9,7 @@ export function generateMetadata(): Metadata {
   const t = accountTexts(getStoreLang())
   return {
     title: t.metaSignInTitle,
-    description: t.metaSignInDescription(STORE_NAME),
+    description: t.metaSignInDescription(storeName()),
   }
 }
 

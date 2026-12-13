@@ -10,7 +10,8 @@ import {
   getPricedVariants,
   toJsonLd,
 } from "@lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
+import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { getStoreLang } from "@lib/i18n/lang"
 import { loadProductReviews, withReviewsJsonLd } from "@pro/reviews"
 import { decodeHandle } from "@lib/util/decode-handle"
@@ -47,7 +48,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description = descriptionText(product.description) || product.title
 
   return {
-    title: `${product.title} | ${STORE_NAME}`,
+    title: `${product.title} | ${storeName()}`,
     description,
     alternates: {
       canonical: productUrl,
@@ -60,7 +61,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       types: { "text/markdown": `${productUrl}.md` },
     },
     openGraph: {
-      title: `${product.title} | ${STORE_NAME}`,
+      title: `${product.title} | ${storeName()}`,
       description,
       url: productUrl,
       images: product.thumbnail ? [product.thumbnail] : [],

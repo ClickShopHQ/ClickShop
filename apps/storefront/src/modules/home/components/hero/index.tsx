@@ -1,6 +1,6 @@
 import { Button, Heading } from "@modules/common/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 
 // ClickPress starter theme: the store's own name, and a way into the catalogue.
 const Hero = () => {
@@ -11,7 +11,7 @@ const Hero = () => {
           level="h1"
           className="text-3xl leading-10 text-ui-fg-base font-normal"
         >
-          {STORE_NAME}
+          {storeName()}
         </Heading>
         <LocalizedClientLink href="/store">
           <Button variant="secondary">Shop all products</Button>

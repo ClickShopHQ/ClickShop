@@ -2,20 +2,21 @@ import { Metadata } from "next"
 
 import { getPolicy, htmlToText } from "@lib/content"
 import ContentHtml from "@modules/content/components/content-html"
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { PlaceholderNotice, PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
 
-const defaultMetadata: Metadata = {
+const defaultMeta = (): Metadata => ({
   title: "Terms of service",
-  description: `Terms that apply to purchases from ${STORE_NAME}.`,
-}
+  description: `Terms that apply to purchases from ${storeName()}.`,
+})
 
 // ClickPress: src/content/policies/terms.json (e.g. imported from Shopify) replaces the text below.
 export async function generateMetadata(): Promise<Metadata> {
   const policy = getPolicy("terms")
+  const defaultMetadata = defaultMeta()
   return policy
     ? {
         ...defaultMetadata,
@@ -38,7 +39,7 @@ export default function TermsPage() {
     <PolicyPage title="Terms of service">
       <PlaceholderNotice />
       <p>
-        By placing an order with {STORE_NAME} you agree to these terms. Prices,
+        By placing an order with {storeName()} you agree to these terms. Prices,
         product availability and shipping options are shown on the product
         pages and at checkout, and may change without notice.
       </p>

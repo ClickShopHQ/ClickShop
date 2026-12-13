@@ -1,6 +1,6 @@
 import { getStoreLang } from "@lib/i18n/lang"
 import { checkoutTexts } from "@lib/i18n/texts/checkout"
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ChevronDown from "@modules/common/icons/chevron-down"
 
@@ -32,7 +32,7 @@ export default function CheckoutLayout({
             className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
             data-testid="store-link"
           >
-            {STORE_NAME}
+            {storeName()}
           </LocalizedClientLink>
           <div className="flex-1 basis-0" />
         </nav>

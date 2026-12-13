@@ -1,4 +1,4 @@
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { Metadata } from "next"
 import { getStoreLang } from "@lib/i18n/lang"
 import { accountTexts } from "@lib/i18n/texts/account"
@@ -13,7 +13,7 @@ import { retrieveCustomer } from "@lib/data/customer"
 
 export function generateMetadata(): Metadata {
   const t = accountTexts(getStoreLang())
-  return { title: t.metaProfileTitle, description: t.metaProfileDescription(STORE_NAME) }
+  return { title: t.metaProfileTitle, description: t.metaProfileDescription(storeName()) }
 }
 
 export default async function Profile() {

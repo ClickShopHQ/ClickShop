@@ -71,7 +71,13 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    unoptimized: true,
+    // No image optimizer runs in the store (memory): the backend writes WebP copies of each upload at 400/800/1600 px
+    // and this loader points next/image's srcset at them (src/lib/util/image-loader.ts). The sizes below are exactly
+    // those copies, so every srcset entry is a real file. Other images are served as they are.
+    loader: "custom",
+    loaderFile: "./src/lib/util/image-loader.ts",
+    deviceSizes: [400, 800, 1600],
+    imageSizes: [],
     remotePatterns: [
       {
         protocol: "http",

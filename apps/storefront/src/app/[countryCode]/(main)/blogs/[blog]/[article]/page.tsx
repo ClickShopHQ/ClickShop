@@ -2,7 +2,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getArticle, getBlog, htmlToText } from "@lib/content"
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ContentHtml from "@modules/content/components/content-html"
 import { formatContentDate } from "@modules/content/components/date"
@@ -28,7 +28,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description =
     article.seo?.description || htmlToText(article.excerpt_html || article.body_html) || undefined
   return {
-    title: article.seo?.title || `${article.title} | ${STORE_NAME}`,
+    title: article.seo?.title || `${article.title} | ${storeName()}`,
     description,
     openGraph: {
       type: "article",

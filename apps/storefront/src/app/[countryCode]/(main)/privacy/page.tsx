@@ -2,20 +2,21 @@ import { Metadata } from "next"
 
 import { getPolicy, htmlToText } from "@lib/content"
 import ContentHtml from "@modules/content/components/content-html"
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { PlaceholderNotice, PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
 
-const defaultMetadata: Metadata = {
+const defaultMeta = (): Metadata => ({
   title: "Privacy policy",
-  description: `How ${STORE_NAME} collects and uses personal data.`,
-}
+  description: `How ${storeName()} collects and uses personal data.`,
+})
 
 // ClickPress: src/content/policies/privacy.json (e.g. imported from Shopify) replaces the text below.
 export async function generateMetadata(): Promise<Metadata> {
   const policy = getPolicy("privacy")
+  const defaultMetadata = defaultMeta()
   return policy
     ? {
         ...defaultMetadata,
@@ -38,7 +39,7 @@ export default function PrivacyPage() {
     <PolicyPage title="Privacy policy">
       <PlaceholderNotice />
       <p>
-        {STORE_NAME} collects the information you provide at checkout, such as
+        {storeName()} collects the information you provide at checkout, such as
         your name, email address and shipping address, to process and deliver
         your order.
       </p>

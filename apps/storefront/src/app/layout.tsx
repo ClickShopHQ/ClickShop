@@ -4,6 +4,7 @@ import { StoreLangProvider } from "@lib/i18n/context"
 import { getStoreLang, storeDir } from "@lib/i18n/lang"
 import ProHeadLinks from "@pro/head"
 import ProBody from "@pro/body"
+import { loadStoreSettings } from "@pro/store-settings"
 import NavigationProgress from "@modules/common/components/navigation-progress"
 import { proMetadata } from "@pro/metadata"
 import { Metadata } from "next"
@@ -11,6 +12,7 @@ import "styles/globals.css"
 
 // Runtime config (ClickPress): metadata depends on per-store env, so it is computed per render, not at build.
 export async function generateMetadata(): Promise<Metadata> {
+  await loadStoreSettings()
   return {
     ...(await proMetadata()),
     metadataBase: new URL(getBaseURL()),
@@ -31,8 +33,11 @@ function StoreRuntimeScript() {
   )
 }
 
-export default function RootLayout(props: { children: React.ReactNode }) {
-  // The store's language (src/content/locale.json): sets <html lang/dir> and the texts of client components.
+export default async function RootLayout(props: { children: React.ReactNode }) {
+  // Runtime settings first (a hosting add-on may change the language/name without a rebuild); the pages below
+  // render after this layout, so they read the same values.
+  await loadStoreSettings()
+  // The store's language: sets <html lang/dir> and the texts of client components.
   const lang = getStoreLang()
   return (
     <html lang={lang} dir={storeDir(lang)} data-mode="light">

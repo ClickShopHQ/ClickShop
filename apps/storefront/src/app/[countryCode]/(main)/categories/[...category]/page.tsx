@@ -1,4 +1,4 @@
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -29,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const description = productCategory.description ?? `${title} category.`
 
     return {
-      title: `${title} | ${STORE_NAME}`,
+      title: `${title} | ${storeName()}`,
       description,
       alternates: {
         canonical: `/${params.countryCode}/categories/${params.category.join("/")}`,

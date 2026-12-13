@@ -2,7 +2,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getBlog, htmlToText, listArticles } from "@lib/content"
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { formatContentDate } from "@modules/content/components/date"
 
@@ -19,8 +19,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
   return {
-    title: `${blog.title} | ${STORE_NAME}`,
-    description: `${blog.title} — posts from ${STORE_NAME}.`,
+    title: `${blog.title} | ${storeName()}`,
+    description: `${blog.title} — posts from ${storeName()}.`,
   }
 }
 

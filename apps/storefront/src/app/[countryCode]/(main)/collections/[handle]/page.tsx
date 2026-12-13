@@ -1,4 +1,4 @@
-import { STORE_NAME } from "@lib/util/site"
+import { storeName } from "@lib/runtime-env"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -28,7 +28,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 
   const metadata = {
-    title: `${collection.title} | ${STORE_NAME}`,
+    title: `${collection.title} | ${storeName()}`,
     description: `${collection.title} collection`,
   } as Metadata
 
