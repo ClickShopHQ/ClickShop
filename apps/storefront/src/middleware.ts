@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { isAbsoluteUrl, matchContentRedirect, matchShopifyPath } from "@lib/content-redirects"
 import { defaultRegion, medusaBaseUrl, publishableKey, serverEnv } from "@lib/runtime-env"
 import { proMiddleware } from "@pro/middleware"
+import { cacheBypassReason, cookieHeaderWithBypass } from "@lib/cache-settings"
+import { CACHE_SETTINGS_PATH, cacheSettingsLoader, rawFromResponse } from "@lib/cache-settings-loader"
 
 /**
  * An INTERNAL rewrite target: the same request with another pathname (query kept).   (D6 in the contract)
@@ -37,6 +39,44 @@ const REGION_MAP_TTL_MS = 5 * 60 * 1000
 const regionMapCache = {
   regionMap: new Map<string, HttpTypes.StoreRegion>(),
   regionMapUpdated: Date.now(),
+}
+
+/**
+ * The store's page-cache settings (src/lib/cache-settings.ts), 30 s in memory; fails open to today's behaviour.
+ */
+const getCacheSettings = cacheSettingsLoader(async () => {
+  const response = await fetch(`${BACKEND_URL}${CACHE_SETTINGS_PATH}`, {
+    headers: { "x-publishable-api-key": PUBLISHABLE_API_KEY || "" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(3000),
+  })
+  return rawFromResponse(response.status, await response.json().catch(() => null))
+})
+
+/**
+ * The request changes for the page cache: when the settings say this request skips the cache, Next's own bypass
+ * cookie (draft mode; the value is this build's secret preview id, which Next hands the middleware) is added to the
+ * REQUEST — never to the response. A bypass cookie the visitor sent is always dropped, so only this decides.
+ * No page in the template reads draftMode(), so the only effect is a fresh render with `private, no-store`.
+ */
+async function pageCacheRequest(
+  request: NextRequest,
+  country: string
+): Promise<{ init?: { request: { headers: Headers } }; bypass: boolean }> {
+  const settings = await getCacheSettings()
+  const reason = cacheBypassReason(settings, {
+    pathname: request.nextUrl.pathname,
+    query: request.nextUrl.searchParams.keys(),
+    cookies: request.cookies.getAll().map((c) => c.name),
+    countryCode: country,
+  })
+  const bypassId = reason ? serverEnv("__NEXT_PREVIEW_MODE_ID") || null : null
+  const cookie = cookieHeaderWithBypass(request.headers.get("cookie"), bypassId)
+  if (cookie === null) return { bypass: false }
+  const headers = new Headers(request.headers)
+  if (cookie) headers.set("cookie", cookie)
+  else headers.delete("cookie")
+  return { init: { request: { headers } }, bypass: !!bypassId }
 }
 
 async function getRegionMap(cacheId: string) {
@@ -183,10 +223,13 @@ export async function middleware(request: NextRequest) {
   // Serve the default region at "/" instead of redirecting, so agents and
   // crawlers get the storefront content directly from the root URL.
   if (urlHasCountry || request.nextUrl.pathname === "/") {
+    const cache = await pageCacheRequest(request, country)
     const response = urlHasCountry
-      ? NextResponse.next()
+      ? NextResponse.next(cache.init)
       : // ClickPress (D6): must stay an INTERNAL rewrite — see withPath() and patches/next@16.3.8.patch.
-        NextResponse.rewrite(withPath(request, `/${country}`))
+        NextResponse.rewrite(withPath(request, `/${country}`), cache.init)
+    // What the hosting panel's cache check reads: "bypass" = rendered fresh for this request, "cache" = may be cached.
+    response.headers.set("x-clickshop-cache", cache.bypass ? "bypass" : "cache")
     if (!cacheIdCookie) {
       response.cookies.set("_medusa_cache_id", cacheId, {
         maxAge: 60 * 60 * 24,

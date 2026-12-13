@@ -1,6 +1,9 @@
 import "server-only"
 import { cookies as nextCookies } from "next/headers"
 
+import { DEFAULT_TTL_SECONDS } from "@lib/cache-settings"
+import { cacheTtlSeconds } from "./cache-ttl"
+
 export const getAuthHeaders = async (): Promise<
   { authorization: string } | Record<string, never>
 > => {
@@ -33,25 +36,26 @@ export const getCacheTag = async (tag: string): Promise<string> => {
   }
 }
 
-// ClickShop: catalogue data (products, categories, collections, regions) is cached for at most 60 s, so a product the
-// owner (or their AI agent) adds in the store admin shows on the storefront within a minute. Without `revalidate` a
-// force-cache fetch is kept until a tag purge that nothing sends.
-const CATALOGUE_REVALIDATE_SECONDS = 60
-
+// ClickShop: catalogue data (products, categories, collections, regions) is cached for the store's cache time —
+// 60 s unless the owner set another in the hosting panel (src/lib/cache-settings.ts) — so a product the owner (or
+// their AI agent) adds in the store admin shows on the storefront within that time. Without `revalidate` a
+// force-cache fetch is kept until a tag purge that nothing sends. A page's own cache time is the lowest `revalidate`
+// among its fetches (the pages' static `revalidate` is only a one-week ceiling), so this one number sets both.
 export const getCacheOptions = async (
   tag: string
 ): Promise<{ tags?: string[]; revalidate: number }> => {
   if (typeof window !== "undefined") {
-    return { revalidate: CATALOGUE_REVALIDATE_SECONDS }
+    return { revalidate: DEFAULT_TTL_SECONDS }
   }
 
+  const revalidate = await cacheTtlSeconds()
   const cacheTag = await getCacheTag(tag)
 
   if (!cacheTag) {
-    return { revalidate: CATALOGUE_REVALIDATE_SECONDS }
+    return { revalidate }
   }
 
-  return { tags: [`${cacheTag}`], revalidate: CATALOGUE_REVALIDATE_SECONDS }
+  return { tags: [`${cacheTag}`], revalidate }
 }
 
 // `sameSite: "lax"` rather than `"strict"`: the customer returns from a

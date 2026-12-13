@@ -22,7 +22,9 @@ type Props = {
 }
 
 export const dynamic = "force-static"
-export const revalidate = 60
+// The store's cache time comes from its catalogue fetches (lib/data/cookies.ts getCacheOptions, set in the hosting
+// panel); this is only the ceiling, one week = MAX_TTL_SECONDS in lib/cache-settings.ts. Next needs a literal here.
+export const revalidate = 604800
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params
