@@ -63,7 +63,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ key
       signal: req.signal,
     })
   } catch {
-    return json(502, "unreachable")
+    // 424, never 502/503/504: Cloudflare swaps those for its own HTML page and the page would lose the reason
+    return json(424, "unreachable")
   }
   const type = r.headers.get("content-type") || "application/json"
   return new Response(r.body, {
