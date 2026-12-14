@@ -106,6 +106,10 @@ free-shipping bar, a sign-up box, a size chart). Page code is ordinary storefron
    their own data), `off`, `not-found`, `rate-limited`, `limit-day`, `blocked-host`, `upstream-error`,
    `upstream-timeout`, `too-large`, `bad-response`, `server-error`, `unreachable`. Always show something sensible on
    failure. The shopper's cart and sign-in go along by themselves.
+8. Styling: Tailwind utilities work in `src/integrations/` (it is in the Tailwind content list). Store designs keep
+   their sticky header and menus up to `z-index: 100`, so a popup, drawer or modal needs `z-[1000]` or more (a
+   `z-50` dialog opens UNDER the header). Floating buttons: look at the other integrations in `src/integrations/`
+   first and never put two in the same corner (stack them, e.g. `bottom-5` and `bottom-24`), or one hides the other.
 
 Example — a free-shipping bar (`settings.threshold` and `settings.message` are public recipe fields):
 
@@ -117,7 +121,7 @@ export function FreeShippingBar({ settings, lang }: SlotProps) {
   const min = Number(settings.threshold) || 0
   const text = String(settings.message || (lang === "he" ? `משלוח חינם מעל ₪${min}` : `Free shipping over ₪${min}`))
   return (
-    <div dir={lang === "he" ? "rtl" : "ltr"} className="fixed top-0 inset-x-0 z-50 bg-black text-white text-center text-sm py-2">
+    <div dir={lang === "he" ? "rtl" : "ltr"} className="fixed top-0 inset-x-0 z-[1000] bg-black text-white text-center text-sm py-2">
       {text}
     </div>
   )

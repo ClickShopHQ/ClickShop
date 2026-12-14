@@ -9,6 +9,8 @@ module.exports = {
     "./src/components/**/*.{js,ts,jsx,tsx}",
     "./src/modules/**/*.{js,ts,jsx,tsx}",
     "./src/pro/**/*.{js,ts,jsx,tsx}",
+    // custom integrations' page code (AGENTS.md: "Custom integrations") styles itself with these utilities too
+    "./src/integrations/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
