@@ -1,6 +1,9 @@
 import type { CustomIntegrationCode } from "./types"
 
 export type { SlotName, SlotProps, SlotComponent, CustomIntegrationCode, ActiveCustomIntegration } from "./types"
+export { callIntegration } from "./call"
+export type { CallResult, CallOptions } from "./call"
+export { submitToList } from "./submit"
 
 /**
  * The page code of the store's custom integrations: one entry per integration key, one component per slot.

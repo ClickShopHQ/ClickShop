@@ -96,6 +96,16 @@ free-shipping bar, a sign-up box, a size chart). Page code is ordinary storefron
    whose `product_id` matches).
 6. Snippets in the recipe (analytics, chat widgets) need no page code: the hosted store adds them for you, and
    the ones marked `tracking` only after the shopper accepts cookies.
+7. **Outside APIs (AI, shipping quotes, CRM …) go through the recipe's `calls[]`, never through `fetch()` in page
+   code.** A call runs on the store's server: its key is a secret setting (`{{secret.x}}`) that only the owner types
+   in the Dashboard — you never see or set it — and only the fields the call maps in `output` come back. From a
+   client component use `callIntegration(key, call, input, { onText?, orderId? })` from `src/integrations/call.ts`.
+   It returns `{ ok: true, data }` (the mapped fields; for a streaming call `data.text` is the whole answer and
+   `onText` gets each piece as it arrives) or `{ ok: false, reason, message }`: `bad-input` (input does not match the
+   call's `input` fields), `needs-login` (the call uses `{{customer.*}}`/`{{order.*}}`: only a signed-in shopper, with
+   their own data), `off`, `not-found`, `rate-limited`, `limit-day`, `blocked-host`, `upstream-error`,
+   `upstream-timeout`, `too-large`, `bad-response`, `server-error`, `unreachable`. Always show something sensible on
+   failure. The shopper's cart and sign-in go along by themselves.
 
 Example — a free-shipping bar (`settings.threshold` and `settings.message` are public recipe fields):
 
@@ -158,9 +168,46 @@ export function Waitlist({ product, lang }: SlotProps) {
 }
 ```
 
+Example — an AI product search box (the recipe has a call `search` with `input: [{ name: "q", type: "string",
+required: true, max_length: 200 }]` and `output: { answer: "$.choices[0].message.content" }`; a second call `ask`
+with `stream: "openai"` streams a chat answer):
+
+```tsx
+// src/integrations/custom_ai_search/search-box.tsx
+"use client"
+import { useState } from "react"
+import { callIntegration } from "../call"
+import type { SlotProps } from "../types"
+
+export function AiSearch({ lang }: SlotProps) {
+  const [q, setQ] = useState("")
+  const [answer, setAnswer] = useState("")
+  const [busy, setBusy] = useState(false)
+  const he = lang === "he"
+  return (
+    <form
+      className="content-container my-6 flex flex-col gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        setBusy(true)
+        setAnswer("")
+        // streaming: the text arrives piece by piece
+        const r = await callIntegration("custom_ai_search", "ask", { q }, { onText: (t) => setAnswer((a) => a + t) })
+        if (!r.ok) setAnswer(he ? "החיפוש לא זמין כרגע" : "Search is not available right now")
+        setBusy(false)
+      }}
+    >
+      <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={200} className="border px-3 py-2" />
+      <button type="submit" disabled={busy || !q.trim()} className="border px-3 py-2">{he ? "חיפוש" : "Search"}</button>
+      {answer && <p className="whitespace-pre-wrap">{answer}</p>}
+    </form>
+  )
+}
+```
+
 Then `store_build` → `store_preview` (turn the integration on to see it) → `store_publish`. Components are server
-components by default; add `"use client"` to one that needs state or `submitToList`. Never fetch secrets or call
-other servers from them.
+components by default; add `"use client"` to one that needs state, `submitToList` or `callIntegration`. Never put a
+key in page code, and never `fetch()` another server from it — add a call to the recipe instead.
 
 ## Add-on slots (`src/pro/`)
 `src/pro/` holds small extension points: extra payment providers, product reviews, home-page sections and
