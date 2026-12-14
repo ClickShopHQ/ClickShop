@@ -8,12 +8,14 @@ import CheckoutSummary from "@modules/checkout/templates/checkout-summary"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { ProTrackEvent } from "@pro/track"
+import IntegrationSlot from "@modules/custom-integrations/integration-slot"
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: checkoutTexts(getStoreLang()).metaTitle }
 }
 
-export default async function Checkout() {
+export default async function Checkout(props: { params: Promise<{ countryCode: string }> }) {
+  const { countryCode } = await props.params
   const cart = await retrieveCart()
 
   if (!cart) {
@@ -28,6 +30,10 @@ export default async function Checkout() {
         <CheckoutForm cart={cart} customer={customer} />
       </PaymentWrapper>
       <CheckoutSummary cart={cart} />
+      {/* custom integrations: checkout blocks (src/integrations, AGENTS.md) */}
+      <div className="small:col-span-2">
+        <IntegrationSlot name="checkout" cart={cart} countryCode={countryCode} />
+      </div>
       <ProTrackEvent
         event={{
           type: "begin_checkout",

@@ -25,5 +25,6 @@ with your own code:
 | `support-chat.tsx` | a floating chat bubble for shoppers (client) | `(main)` layout |
 | `middleware.ts` | requests the store's country routing must leave alone (extra pages) | `src/middleware.ts` |
 | `store-settings.ts` | load settings the owner changes while the store runs (language, name, logo — `lib/store-settings.ts`) | root layout |
+| `custom-integrations.ts` | the switched-on custom integrations, so `<IntegrationSlot>` draws their components (`src/integrations/`) | `modules/custom-integrations/integration-slot` |
 
 Keep the exported names and types: the rest of the store imports them.

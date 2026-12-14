@@ -7,6 +7,7 @@ import ProBody from "@pro/body"
 import { loadStoreSettings } from "@pro/store-settings"
 import NavigationProgress from "@modules/common/components/navigation-progress"
 import { proMetadata } from "@pro/metadata"
+import IntegrationSlot from "@modules/custom-integrations/integration-slot"
 import { Metadata } from "next"
 import "styles/globals.css"
 
@@ -44,6 +45,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
       <head>
         <StoreRuntimeScript />
         <ProHeadLinks />
+        {/* custom integrations: tags for <head> (src/integrations, AGENTS.md) */}
+        <IntegrationSlot name="head" />
       </head>
       <body>
         <StoreLangProvider lang={lang}>
@@ -51,6 +54,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
           <NavigationProgress />
           <ProBody>
             <main className="relative">{props.children}</main>
+            {/* custom integrations: site-wide widgets (bars, popups, buttons) */}
+            <IntegrationSlot name="body" />
           </ProBody>
         </StoreLangProvider>
       </body>

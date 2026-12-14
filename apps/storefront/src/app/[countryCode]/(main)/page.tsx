@@ -9,6 +9,7 @@ import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
 import { storeName } from "@lib/runtime-env"
 import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
 import ProHomeSections from "@pro/home"
+import IntegrationSlot from "@modules/custom-integrations/integration-slot"
 
 export const dynamic = "force-static"
 // The store's cache time comes from its catalogue fetches (lib/data/cookies.ts getCacheOptions, set in the hosting
@@ -99,6 +100,8 @@ export default async function Home(props: {
       </div>
       {/* Extra sections from the `src/pro` slot (none in the plain store). */}
       <ProHomeSections />
+      {/* custom integrations: home-page sections (src/integrations, AGENTS.md) */}
+      <IntegrationSlot name="home" countryCode={countryCode} />
     </>
   )
 }

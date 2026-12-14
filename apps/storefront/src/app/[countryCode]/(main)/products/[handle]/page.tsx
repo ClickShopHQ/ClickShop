@@ -16,6 +16,7 @@ import { getStoreLang } from "@lib/i18n/lang"
 import { loadProductReviews, withReviewsJsonLd } from "@pro/reviews"
 import { decodeHandle } from "@lib/util/decode-handle"
 import { descriptionText } from "@lib/util/product-description"
+import IntegrationSlot from "@modules/custom-integrations/integration-slot"
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
@@ -155,6 +156,8 @@ export default async function ProductPage(props: Props) {
         reviews={reviews}
         lang={getStoreLang()}
       />
+      {/* custom integrations: product-page blocks (src/integrations, AGENTS.md) */}
+      <IntegrationSlot name="product" product={pricedProduct} countryCode={params.countryCode} />
     </>
   )
 }

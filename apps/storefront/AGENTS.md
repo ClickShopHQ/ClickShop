@@ -59,6 +59,109 @@ code — the store adds it (`/pages/about` → `/il/pages/about`).
 Texts are written directly in the components (there is no translation layer). Keep the page direction
 right for the store's language (Hebrew = `dir="rtl"`).
 
+## Custom integrations (`src/integrations/`)
+A custom integration is the store's own "plugin". Its **recipe** — name, settings form, data lists, triggers
+(webhooks, emails) and HTML/JS snippets — is store data: you write it with the custom-integration tools, and it
+works at once, with no build. Write **page code** only when the integration needs its own UI on the page (a
+free-shipping bar, a sign-up box, a size chart). Page code is ordinary storefront code and goes live through
+`store_build` → `store_preview` → `store_publish` like any other change.
+
+1. Put the components in `src/integrations/<key>/` (`<key>` is the integration's key, e.g. `custom_free_shipping`).
+2. Register them in `src/integrations/index.ts` — one line per integration, one component per slot:
+   `custom_free_shipping: { slots: { body: FreeShippingBar } }`.
+3. Slots (where a component is drawn; the mounts are already in the pages — keep them):
+
+   | Slot | Where | Extra props |
+   | --- | --- | --- |
+   | `head` | inside `<head>` (only `<meta>`, `<link>`, `<script>` tags) | — |
+   | `body` | every page, after the main content (bars, popups, floating buttons) | — |
+   | `home` | home page, under its sections | — |
+   | `product` | product page, under the product | `product` |
+   | `cart` | cart page, under the cart | `cart` |
+   | `checkout` | checkout page, under the form | `cart` |
+   | `footer` | footer, above the copyright line | — |
+
+4. Every component gets `SlotProps` (`src/integrations/types.ts`): `settings` (the recipe fields marked
+   `public: true`, by name — never a secret), `lang` (`"he"` | `"en"`), `countryCode`, and `product` / `cart`
+   where listed. It is drawn **only while the integration is switched on** (and its required settings are filled);
+   the owner turns it on and off in the Dashboard with no rebuild.
+5. To save a shopper's input in one of the integration's data lists (the list needs `public_write: true`), call
+   `submitToList(key, list, data, consent?)` from `src/integrations/submit.ts` in a client component. It returns
+   `{ ok: true }` or `{ ok: false, code, message }`: `bad-data` (the data does not match the list's fields — send
+   ONLY fields the list declares, required ones filled), `consent-required`, `limit-entries` (list full),
+   `rate-limited`, `not-found` (off, no such list, or the list does not allow storefront writes). Ask for consent
+   (a checkbox with the list's consent text) when the list requires it.
+   A "notify me when it is back" list must have `product_id` and `variant_id` fields: the back-in-stock trigger
+   (`to: "entry"`) emails the entries whose `variant_id` matches the restocked variant (or, with no variant,
+   whose `product_id` matches).
+6. Snippets in the recipe (analytics, chat widgets) need no page code: the hosted store adds them for you, and
+   the ones marked `tracking` only after the shopper accepts cookies.
+
+Example — a free-shipping bar (`settings.threshold` and `settings.message` are public recipe fields):
+
+```tsx
+// src/integrations/custom_free_shipping/bar.tsx
+import type { SlotProps } from "../types"
+
+export function FreeShippingBar({ settings, lang }: SlotProps) {
+  const min = Number(settings.threshold) || 0
+  const text = String(settings.message || (lang === "he" ? `משלוח חינם מעל ₪${min}` : `Free shipping over ₪${min}`))
+  return (
+    <div dir={lang === "he" ? "rtl" : "ltr"} className="fixed top-0 inset-x-0 z-50 bg-black text-white text-center text-sm py-2">
+      {text}
+    </div>
+  )
+}
+```
+
+```ts
+// src/integrations/index.ts
+import type { CustomIntegrationCode } from "./types"
+import { FreeShippingBar } from "./custom_free_shipping/bar"
+
+export type { SlotName, SlotProps, SlotComponent, CustomIntegrationCode, ActiveCustomIntegration } from "./types"
+
+export const customIntegrations: Record<string, CustomIntegrationCode> = {
+  custom_free_shipping: { slots: { body: FreeShippingBar } },
+}
+```
+
+Example — a back-in-stock waitlist on the product page (list `waiting` with fields `email`, `product_id`,
+`variant_id`; a `product.back_in_stock` trigger emails `to: "entry"`, `list: "waiting"`):
+
+```tsx
+// src/integrations/custom_back_in_stock/waitlist.tsx
+"use client"
+import { useState } from "react"
+import { submitToList } from "../submit"
+import type { SlotProps } from "../types"
+
+export function Waitlist({ product, lang }: SlotProps) {
+  const [email, setEmail] = useState("")
+  const [done, setDone] = useState<string | null>(null)
+  const soldOut = product?.variants?.filter((v) => v.manage_inventory && (v.inventory_quantity ?? 0) <= 0) ?? []
+  if (!product || soldOut.length === 0) return null
+  return (
+    <form
+      className="content-container my-6 flex gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        const r = await submitToList("custom_back_in_stock", "waiting", { email, product_id: product.id, variant_id: soldOut[0].id })
+        setDone(r.ok ? (lang === "he" ? "נעדכן אותך" : "We will tell you") : r.code)
+      }}
+    >
+      <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="border px-3 py-2" />
+      <button type="submit" className="border px-3 py-2">{lang === "he" ? "עדכנו אותי" : "Notify me"}</button>
+      {done && <span>{done}</span>}
+    </form>
+  )
+}
+```
+
+Then `store_build` → `store_preview` (turn the integration on to see it) → `store_publish`. Components are server
+components by default; add `"use client"` to one that needs state or `submitToList`. Never fetch secrets or call
+other servers from them.
+
 ## Add-on slots (`src/pro/`)
 `src/pro/` holds small extension points: extra payment providers, product reviews, home-page sections and
 `<head>` tags. In the plain store every file there does nothing. A hosting provider may fill them in at build

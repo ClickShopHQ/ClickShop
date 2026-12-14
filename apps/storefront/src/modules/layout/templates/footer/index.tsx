@@ -7,6 +7,7 @@ import { Text, clx } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
 import ProFooter from "@pro/footer";
+import IntegrationSlot from "@modules/custom-integrations/integration-slot";
 
 export default async function Footer() {
   const [{ collections }, productCategories] = await Promise.all([
@@ -178,6 +179,8 @@ export default async function Footer() {
           </div>
         </div>
         <ProFooter />
+        {/* custom integrations: a footer row (src/integrations, AGENTS.md) */}
+        <IntegrationSlot name="footer" />
         <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
             © {new Date().getFullYear()} {storeName()}. All rights reserved.
