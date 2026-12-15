@@ -9,3 +9,8 @@ export function ProSignInOptions(): React.ReactNode {
 export function ProRegisterFields(): React.ReactNode {
   return null
 }
+
+/** Extra lines in the order page's Delivery block (e.g. a carrier tracking link). Nothing in the plain store. */
+export function ProOrderShippingExtra(_props: { order: import("@medusajs/types").HttpTypes.StoreOrder }): React.ReactNode {
+  return null
+}

@@ -13,6 +13,7 @@ import MedusaRadio from "@modules/common/components/radio"
 import { Button, clx, Heading, Text } from "@modules/common/components/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
+import { ProShippingOptionExtra, proShippingReady } from "@pro/checkout"
 
 const PICKUP_OPTION_ON = "__PICKUP_ON"
 const PICKUP_OPTION_OFF = "__PICKUP_OFF"
@@ -81,6 +82,9 @@ const Shipping: React.FC<ShippingProps> = ({
   )
 
   const hasPickupOptions = !!_pickupMethods?.length
+
+  // the option the cart ships with now (for the src/pro slot under the list)
+  const selectedOption = availableShippingMethods?.find((m) => m.id === cart.shipping_methods?.at(-1)?.shipping_option_id) ?? null
 
   useEffect(() => {
     setIsLoadingPrices(true)
@@ -369,6 +373,8 @@ const Shipping: React.FC<ShippingProps> = ({
             </div>
           )}
 
+          <ProShippingOptionExtra cart={cart} option={selectedOption} />
+
           <div>
             <ErrorMessage
               error={error}
@@ -379,7 +385,7 @@ const Shipping: React.FC<ShippingProps> = ({
               className="mt"
               onClick={handleSubmit}
               isLoading={isLoading}
-              disabled={!cart.shipping_methods?.[0]}
+              disabled={!cart.shipping_methods?.[0] || !proShippingReady(cart, selectedOption)}
               data-testid="submit-delivery-option-button"
             >
               {t.continueToPayment}

@@ -118,6 +118,15 @@ module.exports = defineConfig({
     ...(paymentProviders.length
       ? [{ resolve: '@medusajs/medusa/payment', options: { providers: paymentProviders } }]
       : []),
+    // Extra fulfillment providers from pro.config.ts (none in the plain store = Medusa's default manual one only).
+    ...(pro.fulfillmentProviders?.length
+      ? [
+          {
+            resolve: '@medusajs/medusa/fulfillment',
+            options: { providers: [{ resolve: '@medusajs/medusa/fulfillment-manual', id: 'manual' }, ...pro.fulfillmentProviders] },
+          },
+        ]
+      : []),
     {
       resolve: '@medusajs/medusa/file',
       options: {

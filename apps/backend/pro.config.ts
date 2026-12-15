@@ -17,11 +17,14 @@ const pro: {
   modules: ModuleEntry[]
   paymentProviders: ProviderEntry[]
   authProviders: ProviderEntry[]
+  /** Extra fulfillment providers (e.g. live carrier rates). Medusa's manual one is always registered first. */
+  fulfillmentProviders?: ProviderEntry[]
   authMethodsPerActor?: Record<string, string[]>
 } = {
   modules: [],
   paymentProviders: [],
   authProviders: [],
+  fulfillmentProviders: [],
 }
 
 export default pro

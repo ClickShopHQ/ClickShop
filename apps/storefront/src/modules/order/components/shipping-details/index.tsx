@@ -7,6 +7,7 @@ import { HttpTypes } from "@medusajs/types"
 import { Heading, Text } from "@modules/common/components/ui"
 
 import Divider from "@modules/common/components/divider"
+import { ProOrderShippingExtra } from "@pro/account"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
@@ -70,6 +71,7 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
           </Text>
         </div>
       </div>
+      <ProOrderShippingExtra order={order} />
       <Divider className="mt-8" />
     </div>
   )
