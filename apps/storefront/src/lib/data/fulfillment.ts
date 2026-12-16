@@ -20,6 +20,8 @@ export const listCartShippingMethods = async (cartId: string) => {
         method: "GET",
         query: {
           cart_id: cartId,
+          // the owner's delivery time per option (metadata.cs_days, lib/util/delivery-days.ts) is not a default field
+          fields: "+metadata",
         },
         headers,
         next,

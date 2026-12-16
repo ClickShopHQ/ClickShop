@@ -127,6 +127,13 @@ module.exports = defineConfig({
           },
         ]
       : []),
+    // Tax: Medusa's system provider (always there) + `tp_areas_default` — the system rates plus AREAS inside a country
+    // found by city / postal code (e.g. Eilat 0% in Israel; src/modules/tax-areas, src/lib/tax-areas.ts). A country's
+    // tax region opts in with provider_id "tp_areas_default"; one with no area behaves exactly like tp_system.
+    {
+      resolve: '@medusajs/medusa/tax',
+      options: { providers: [{ resolve: './src/modules/tax-areas', id: 'default' }] },
+    },
     {
       resolve: '@medusajs/medusa/file',
       options: {

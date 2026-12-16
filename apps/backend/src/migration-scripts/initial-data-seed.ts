@@ -122,7 +122,8 @@ export default async function initial_data_seed({
   await createTaxRegionsWorkflow(container).run({
     input: countries.map((country_code) => ({
       country_code,
-      provider_id: "tp_system",
+      // The system rates + city / postal-code areas (src/modules/tax-areas); with no area it is the same as tp_system.
+      provider_id: "tp_areas_default",
       // Without a default rate every order's tax_total is 0. Israel's VAT is 18% (since 2025-01-01).
       default_tax_rate: { rate: 18, code: "vat", name: "VAT" },
     })),

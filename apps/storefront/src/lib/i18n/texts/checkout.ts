@@ -49,6 +49,8 @@ const en = {
   pickUp: "Pick up your order",
   store: "Store",
   storeHint: "Choose a store near you",
+  businessDays: "{days} business days",
+  oneBusinessDay: "1 business day",
   continueToPayment: "Continue to payment",
   method: "Method",
 
@@ -90,6 +92,7 @@ const en = {
   inYourCart: "In your Cart",
   addPromotionCodes: "Add Promotion Code(s)",
   promoNotApplied: "This code can't be used on this cart.",
+  promoNeedsEmail: "This code is once per customer. Fill in your email at checkout, then add the code.",
   apply: "Apply",
   promotionsApplied: "Promotion(s) applied:",
   removeDiscount: "Remove discount code from order",
@@ -149,6 +152,8 @@ const he: typeof en = {
   pickUp: "איסוף עצמי",
   store: "חנות",
   storeHint: "בחרו חנות קרובה אליכם",
+  businessDays: "{days} ימי עסקים",
+  oneBusinessDay: "יום עסקים אחד",
   continueToPayment: "המשך לתשלום",
   method: "שיטה",
 
@@ -183,6 +188,7 @@ const he: typeof en = {
   inYourCart: "בסל שלך",
   addPromotionCodes: "הוספת קוד קופון",
   promoNotApplied: "אי אפשר להשתמש בקוד הזה בעגלה הזו.",
+  promoNeedsEmail: "הקוד הזה הוא פעם אחת ללקוח. מלאו את האימייל בקופה ואז הוסיפו את הקוד.",
   apply: "החלה",
   promotionsApplied: "קופונים שהוחלו:",
   removeDiscount: "הסרת קוד הקופון מההזמנה",

@@ -302,7 +302,12 @@ export async function applyPromotions(codes: string[]) {
       revalidateTag(fulfillmentCacheTag, { expire: 0 })
       return (cart?.promotions || []).map((p) => String(p?.code || "").toLowerCase()).filter(Boolean)
     })
-    .catch(medusaError)
+    .catch((e) => {
+      // a "once per customer" code (a campaign budget counted per email) on a cart with no email yet: Medusa refuses
+      // the whole update. Say so, so the shopper can add it after typing the email ("!needs-email" is not a code).
+      if (/Attribute value for "customer_(email|id)"/.test(String((e as any)?.message || ""))) return ["!needs-email"]
+      return medusaError(e)
+    })
 }
 
 export async function applyGiftCard(code: string) {

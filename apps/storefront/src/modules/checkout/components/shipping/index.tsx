@@ -5,6 +5,7 @@ import { useStoreLang } from "@lib/i18n/context"
 import { checkoutTexts } from "@lib/i18n/texts/checkout"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
 import { convertToLocale } from "@lib/util/money"
+import { deliveryDaysText } from "@lib/util/delivery-days"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -276,8 +277,18 @@ const Shipping: React.FC<ShippingProps> = ({
                           <MedusaRadio
                             checked={option.id === shippingMethodId}
                           />
-                          <span className="text-base-regular">
-                            {option.name}
+                          <span className="flex flex-col">
+                            <span className="text-base-regular">
+                              {option.name}
+                            </span>
+                            {deliveryDaysText(option, t) && (
+                              <span
+                                className="text-small-regular text-ui-fg-muted"
+                                data-testid="delivery-option-days"
+                              >
+                                {deliveryDaysText(option, t)}
+                              </span>
+                            )}
                           </span>
                         </div>
                         <span className="justify-self-end text-ui-fg-base">
@@ -350,6 +361,14 @@ const Shipping: React.FC<ShippingProps> = ({
                               <span className="text-base-regular">
                                 {option.name}
                               </span>
+                              {deliveryDaysText(option, t) && (
+                                <span
+                                  className="text-small-regular text-ui-fg-muted"
+                                  data-testid="delivery-option-days"
+                                >
+                                  {deliveryDaysText(option, t)}
+                                </span>
+                              )}
                               <span className="text-base-regular text-ui-fg-muted">
                                 {formatAddress(
                                   (option as unknown as { service_zone?: { fulfillment_set?: { location?: { address: HttpTypes.StoreCartAddress } } } }).service_zone?.fulfillment_set?.location
