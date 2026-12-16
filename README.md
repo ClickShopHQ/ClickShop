@@ -14,14 +14,24 @@ You need Docker with the compose plugin.
 ```bash
 git clone https://github.com/ClickShopHQ/ClickShop.git
 cd ClickShop
-cp .env.example .env        # then edit .env: at least the passwords and secrets
+./setup.sh                  # or: ./setup.sh https://your-domain  — see "The address" below
 docker compose up -d --build
 ```
+
+`setup.sh` writes `.env` for you: random secrets, a random database password and a random admin password. It
+prints the admin login at the end (it is also in `.env`). It never overwrites an existing `.env`.
 
 The first start builds the images and fills the database with a demo catalogue. It takes a few minutes.
 
 - The shop: <http://localhost:8080>
-- The admin: <http://localhost:8080/app> — sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`.
+- The admin: <http://localhost:8080/app> — sign in with the login `setup.sh` printed.
+
+### The address (`STORE_URL`) — set it before the first start
+
+`STORE_URL` is the address shoppers type, with no trailing slash. The admin login and the shop's links depend on
+it, so set it **before** the first `docker compose up`: `./setup.sh https://shop.example.com`, or edit
+`STORE_URL` in `.env`. On your own computer the default, `http://localhost:8080`, is right. If you change it later,
+run `docker compose up -d` again.
 
 Five containers run: Postgres 16, Redis 7, the backend, the storefront, and a small Caddy proxy that serves
 everything on one address (the shop at `/`, the Medusa API at `/store`, `/admin`, `/auth`, the admin at `/app`,
@@ -29,10 +39,11 @@ uploaded images at `/static`).
 
 ### Go live
 
-1. Point your domain at the server and set `STORE_URL=https://your-domain` in `.env`.
+1. Point your domain at the server. Run `./setup.sh https://your-domain` (or set `STORE_URL=https://your-domain`
+   in an existing `.env`).
 2. Put HTTPS in front: either change `docker/Caddyfile` to `your-domain { … }` (Caddy then gets a certificate by
-   itself and you publish ports 80 and 443), or use the HTTPS proxy you already have.
-3. Change every `CHANGE-ME` value in `.env`, then `docker compose up -d --build`.
+   itself and you publish ports 80 and 443), or use the HTTPS proxy you already have, pointed at `PORT`.
+3. `docker compose up -d --build`.
 4. In the admin: set your products, prices, regions, shipping and a payment provider
    ([Medusa payment providers](https://docs.medusajs.com/resources/commerce-modules/payment/payment-provider)).
 

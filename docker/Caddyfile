@@ -1,7 +1,16 @@
 # One origin for everything, like a hosted store: the Medusa API, admin and uploads go to the backend, every
 # other path to the storefront.
+#
+# `X-Forwarded-Proto https`: a live shop is reached over HTTPS — either Caddy itself (a `your-domain { … }` block)
+# or an HTTPS proxy you already run in front of this port. In the second case Caddy would tell the backend "http",
+# Medusa then drops the admin's Secure session cookie, and the admin login just reloads with no error. A plain
+# http STORE_URL (localhost) is unaffected: the backend turns Secure off for it.
 :80 {
 	@medusa path /store /store/* /admin /admin/* /auth /auth/* /app /app/* /static/* /hooks/* /health
-	reverse_proxy @medusa backend:9000
-	reverse_proxy storefront:8000
+	reverse_proxy @medusa backend:9000 {
+		header_up X-Forwarded-Proto https
+	}
+	reverse_proxy storefront:8000 {
+		header_up X-Forwarded-Proto https
+	}
 }
