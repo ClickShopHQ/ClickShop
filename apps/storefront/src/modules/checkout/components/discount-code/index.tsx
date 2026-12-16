@@ -48,8 +48,9 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
     try {
       const applied = await applyPromotions(codes)
       if (Array.isArray(applied) && !applied.includes(code.toString().trim().toLowerCase())) setErrorMessage(t.promoNotApplied)
-    } catch (e) {
-      setErrorMessage(e instanceof Error ? e.message : String(e))
+    } catch {
+      // A production server action hides the store's message (React #441), so say it plainly.
+      setErrorMessage(t.promoNotApplied)
     }
 
     if (input) {
