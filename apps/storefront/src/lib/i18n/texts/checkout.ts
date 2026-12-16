@@ -89,6 +89,7 @@ const en = {
   // summary / discount code
   inYourCart: "In your Cart",
   addPromotionCodes: "Add Promotion Code(s)",
+  promoNotApplied: "This code can't be used on this cart.",
   apply: "Apply",
   promotionsApplied: "Promotion(s) applied:",
   removeDiscount: "Remove discount code from order",
@@ -181,6 +182,7 @@ const he: typeof en = {
 
   inYourCart: "בסל שלך",
   addPromotionCodes: "הוספת קוד קופון",
+  promoNotApplied: "אי אפשר להשתמש בקוד הזה בעגלה הזו.",
   apply: "החלה",
   promotionsApplied: "קופונים שהוחלו:",
   removeDiscount: "הסרת קוד הקופון מההזמנה",

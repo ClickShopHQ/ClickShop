@@ -290,14 +290,17 @@ export async function applyPromotions(codes: string[]) {
     ...(await getAuthHeaders()),
   }
 
+  // Medusa answers 200 for a code it did not apply (unknown, expired, not for this customer's group…), so the
+  // caller gets back the codes the cart really carries and can tell the shopper.
   return sdk.store.cart
-    .update(cartId, { promo_codes: codes }, {}, headers)
-    .then(async () => {
+    .update(cartId, { promo_codes: codes }, { fields: "id,*promotions" }, headers)
+    .then(async ({ cart }) => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag, { expire: 0 })
 
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag, { expire: 0 })
+      return (cart?.promotions || []).map((p) => String(p?.code || "").toLowerCase()).filter(Boolean)
     })
     .catch(medusaError)
 }

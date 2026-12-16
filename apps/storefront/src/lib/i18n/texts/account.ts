@@ -26,6 +26,7 @@ const en = {
 
   // common form labels
   email: "Email",
+  emailIsLogin: "This is the email you sign in with. To change it, contact the store.",
   password: "Password",
   firstName: "First name",
   lastName: "Last name",
@@ -114,7 +115,7 @@ const en = {
 
   // profile
   profileIntro:
-    "View and update your profile information, including your name, email, and phone number. You can also update your billing address, or change your password.",
+    "View and update your name, phone number and billing address. To change your password, use \"Forgot your password?\" on the sign-in page.",
   passwordHidden: "The password is not shown for security reasons",
   oldPassword: "Old password",
   confirmPassword: "Confirm password",
@@ -176,9 +177,9 @@ const en = {
   errPasswordsDiffer: "The two passwords are not the same.",
   errResetExpired: "This reset link has expired or was already used. Ask for a new one.",
   errOrderIdRequired: "Order ID is required",
-  // Known Medusa auth messages → a translated text; null = show the raw error (English stores always do).
-  errInvalidLogin: null as string | null,
-  errIdentityExists: null as string | null,
+  // Known Medusa auth messages → a plain sentence (the raw one read "Error: Invalid email or password").
+  errInvalidLogin: "Wrong email or password." as string | null,
+  errIdentityExists: "An account with this email already exists." as string | null,
 }
 
 const he: typeof en = {
@@ -200,6 +201,7 @@ const he: typeof en = {
   metaVerifyDescription: "אימות כתובת האימייל להשלמת ההרשמה.",
 
   email: "אימייל",
+  emailIsLogin: "זה האימייל שאיתו מתחברים. כדי לשנות אותו, צרו קשר עם החנות.",
   password: "סיסמה",
   firstName: "שם פרטי",
   lastName: "שם משפחה",
@@ -279,7 +281,7 @@ const he: typeof en = {
   noRecentOrders: "אין הזמנות אחרונות",
 
   profileIntro:
-    "צפייה ועדכון של פרטי הפרופיל, כולל שם, אימייל ומספר טלפון. אפשר גם לעדכן את הכתובת לחיוב או לשנות סיסמה.",
+    "צפייה ועדכון של השם, הטלפון והכתובת לחיוב. כדי לשנות סיסמה, לחצו על \"שכחת סיסמה?\" בדף ההתחברות.",
   passwordHidden: "הסיסמה לא מוצגת מטעמי אבטחה",
   oldPassword: "סיסמה נוכחית",
   confirmPassword: "אימות סיסמה",
@@ -342,11 +344,12 @@ export const accountTexts = (lang: StoreLang = "en") => (lang === "he" ? he : en
 
 /**
  * Maps a raw Medusa auth error (already `String(error)`) to the store's language when it is one we know.
- * English stores and unknown messages get the raw text back, exactly as before.
+ * Unknown messages come back as Medusa wrote them, minus the leading "Error: ".
  */
 export const translateAuthError = (raw: string, lang: StoreLang = "en"): string => {
   const t = accountTexts(lang)
   if (t.errInvalidLogin && /invalid email or password/i.test(raw)) return t.errInvalidLogin
   if (t.errIdentityExists && /identity with email already exists/i.test(raw)) return t.errIdentityExists
-  return raw
+  // anything else: Medusa's own words, without the "Error: " a stringified error starts with
+  return raw.replace(/^(?:Fetch)?Error:\s*/i, "")
 }

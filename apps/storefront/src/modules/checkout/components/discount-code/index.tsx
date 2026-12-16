@@ -46,7 +46,8 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
     codes.push(code.toString())
 
     try {
-      await applyPromotions(codes)
+      const applied = await applyPromotions(codes)
+      if (Array.isArray(applied) && !applied.includes(code.toString().trim().toLowerCase())) setErrorMessage(t.promoNotApplied)
     } catch (e) {
       setErrorMessage(e instanceof Error ? e.message : String(e))
     }

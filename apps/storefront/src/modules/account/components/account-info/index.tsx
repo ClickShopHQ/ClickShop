@@ -15,6 +15,10 @@ type AccountInfoProps = {
   errorMessage?: string
   clearState: () => void
   children?: React.ReactNode
+  /** false = shown only, no Edit button (ClickShop: the profile email) */
+  editable?: boolean
+  /** a small line under the value */
+  hint?: string
   'data-testid'?: string
 }
 
@@ -26,6 +30,8 @@ const AccountInfo = ({
   clearState,
   errorMessage,
   children,
+  editable = true,
+  hint,
   'data-testid': dataTestid
 }: AccountInfoProps) => {
   const { state, close, toggle } = useToggleState()
@@ -56,8 +62,9 @@ const AccountInfo = ({
               currentInfo
             )}
           </div>
+          {hint && <span className="mt-1 text-ui-fg-subtle" data-testid="account-info-hint">{hint}</span>}
         </div>
-        <div>
+        {editable && <div>
           <Button
             variant="secondary"
             className="w-[100px] min-h-[25px] py-1"
@@ -68,7 +75,7 @@ const AccountInfo = ({
           >
             {state ? t.cancel : t.edit}
           </Button>
-        </div>
+        </div>}
       </div>
 
       {/* Success state */}
@@ -109,14 +116,21 @@ const AccountInfo = ({
         </Disclosure.Panel>
       </Disclosure>
 
+      {editable && (
+        <>
+      {/* ClickShop: a CLOSED editor is invisible, unclickable and clipped. It used to be only opacity-0 with
+          overflow-visible — its fields stayed on the page, drawn over the NEXT section (opacity makes a layer on
+          top) and took the clicks: editing the billing address typed into the hidden phone form, and "Save"
+          saved the phone instead (Trello bug). `inert` also keeps it out of Tab and Enter. */}
       <Disclosure>
         <Disclosure.Panel
           static
+          inert={!state}
           className={clx(
-            "transition-[max-height,opacity] duration-300 ease-in-out overflow-visible",
+            "transition-[max-height,opacity] duration-300 ease-in-out",
             {
-              "max-h-[1000px] opacity-100": state,
-              "max-h-0 opacity-0": !state,
+              "max-h-[1000px] opacity-100 overflow-visible": state,
+              "max-h-0 opacity-0 overflow-hidden invisible pointer-events-none": !state,
             }
           )}
         >
@@ -135,6 +149,8 @@ const AccountInfo = ({
           </div>
         </Disclosure.Panel>
       </Disclosure>
+        </>
+      )}
     </div>
   )
 }
