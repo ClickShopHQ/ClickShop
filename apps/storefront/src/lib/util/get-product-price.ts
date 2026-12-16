@@ -46,23 +46,30 @@ export const getPricesForVariant = (variant: VariantWithPrice) => {
     }
   }
 
+  // A sale price list (e.g. the dashboard's scheduled sale): the struck-through price is the regular one, or the
+  // compare-at price when that is higher. A "sale" that is not below the regular price is shown as a plain price.
+  const now = variant.calculated_price.calculated_amount
+  const isSale = variant.calculated_price.calculated_price?.price_list_type === "sale"
+  const compare = isSale
+    ? compareAtAmount(variant.metadata as Record<string, unknown> | null | undefined, variant.calculated_price.currency_code, now)
+    : null
+  const original = Math.max(variant.calculated_price.original_amount, compare ?? 0)
+  const onSale = isSale && original > now
+
   return {
-    calculated_price_number: variant.calculated_price.calculated_amount,
+    calculated_price_number: now,
     calculated_price: convertToLocale({
-      amount: variant.calculated_price.calculated_amount,
+      amount: now,
       currency_code: variant.calculated_price.currency_code,
     }),
-    original_price_number: variant.calculated_price.original_amount,
+    original_price_number: original,
     original_price: convertToLocale({
-      amount: variant.calculated_price.original_amount,
+      amount: original,
       currency_code: variant.calculated_price.currency_code,
     }),
     currency_code: variant.calculated_price.currency_code,
-    price_type: variant.calculated_price.calculated_price.price_list_type,
-    percentage_diff: getPercentageDiff(
-      variant.calculated_price.original_amount,
-      variant.calculated_price.calculated_amount
-    ),
+    price_type: onSale ? "sale" : isSale ? "default" : variant.calculated_price.calculated_price.price_list_type,
+    percentage_diff: getPercentageDiff(original, now),
   }
 }
 

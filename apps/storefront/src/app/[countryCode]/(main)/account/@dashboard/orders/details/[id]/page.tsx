@@ -1,4 +1,5 @@
 import { retrieveOrder } from "@lib/data/orders"
+import { ProOrderExtra } from "@pro/order-extra"
 import OrderDetailsTemplate from "@modules/order/templates/order-details-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
@@ -32,5 +33,5 @@ export default async function OrderDetailPage(props: Props) {
     notFound()
   }
 
-  return <OrderDetailsTemplate order={order} />
+  return <OrderDetailsTemplate order={order} extra={<ProOrderExtra orderId={order.id} />} />
 }

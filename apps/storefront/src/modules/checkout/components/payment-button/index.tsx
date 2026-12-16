@@ -19,6 +19,7 @@ import { getPaymentErrorMessage } from "@lib/util/payment-error"
 import AdyenPaymentButton from "./adyen-payment-button"
 import ClickShopPaymentButton from "./clickshop-payment-button"
 import { proPaymentButton } from "@pro/payment-button"
+import { shippingDone } from "@lib/util/needs-shipping"
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
@@ -35,7 +36,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     !cart.shipping_address ||
     !cart.billing_address ||
     !cart.email ||
-    (cart.shipping_methods?.length ?? 0) < 1
+    !shippingDone(cart)
 
   const paymentSession = cart.payment_collection?.payment_sessions?.[0]
 

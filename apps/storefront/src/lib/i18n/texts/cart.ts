@@ -26,6 +26,8 @@ const en = {
   total: "Total",
   summary: "Summary",
   goToCheckout: "Go to checkout",
+  crossSells: "Worth adding",
+  crossSellsText: "Goes well with what is in your cart.",
 
   // shared common components
   subtotalExcl: "Subtotal (excl. shipping and taxes)",
@@ -61,6 +63,8 @@ const he: typeof en = {
   total: 'סה"כ',
   summary: "סיכום",
   goToCheckout: "מעבר לתשלום",
+  crossSells: "שווה להוסיף",
+  crossSellsText: "מתאים למה שכבר בעגלה.",
 
   subtotalExcl: "סכום ביניים (ללא משלוח ומיסים)",
   shipping: "משלוח",

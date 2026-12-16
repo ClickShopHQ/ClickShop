@@ -56,6 +56,7 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
           <Text className="txt-medium text-ui-fg-subtle">{order.email}</Text>
         </div>
 
+        {(order.shipping_methods?.length ?? 0) > 0 && (
         <div
           className="flex flex-col w-1/3"
           data-testid="shipping-method-summary"
@@ -70,6 +71,7 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
             )
           </Text>
         </div>
+        )}
       </div>
       <ProOrderShippingExtra order={order} />
       <Divider className="mt-8" />

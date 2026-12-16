@@ -16,6 +16,7 @@ import {
 import { getRegion } from "./regions"
 import { getLocale } from "./locale-actions"
 import { proCartMetadata } from "@pro/form-metadata"
+import { cartNeedsShipping } from "@lib/util/needs-shipping"
 
 /**
  * Retrieves a cart by its ID. If no ID is provided, it will use the cart ID from the cookies.
@@ -358,6 +359,7 @@ export async function submitPromotionForm(
 
 // TODO: Pass a POJO instead of a form entity here
 export async function setAddresses(currentState: unknown, formData: FormData) {
+  let step = "delivery"
   try {
     if (!formData) {
       throw new Error("No form data found when setting addresses")
@@ -402,13 +404,15 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
         province: formData.get("billing_address.province"),
         phone: formData.get("billing_address.phone"),
       }
-    await updateCart(data)
+    const updated = await updateCart(data)
+    // only digital products: nothing to deliver, so straight to payment
+    step = updated?.items?.length && !cartNeedsShipping(updated) ? "payment" : "delivery"
   } catch (e: any) {
     return e.message
   }
 
   redirect(
-    `/${formData.get("shipping_address.country_code")}/checkout?step=delivery`
+    `/${formData.get("shipping_address.country_code")}/checkout?step=${step}`
   )
 }
 

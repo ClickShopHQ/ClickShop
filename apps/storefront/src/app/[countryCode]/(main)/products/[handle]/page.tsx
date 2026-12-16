@@ -48,10 +48,17 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
   const path = `/products/${product.handle}`
   const productUrl = `${origin}/${params.countryCode}${path}`
-  const description = descriptionText(product.description) || product.title
+  // the owner's own search-engine texts (dashboard product editor → metadata.seo_title / seo_description) win;
+  // empty = the name and the description, as before
+  const seo = (k: string) => {
+    const v = (product.metadata as Record<string, unknown> | null | undefined)?.[k]
+    return typeof v === "string" && v.trim() ? v.trim() : ""
+  }
+  const title = seo("seo_title") || `${product.title} | ${storeName()}`
+  const description = seo("seo_description") || descriptionText(product.description) || product.title
 
   return {
-    title: `${product.title} | ${storeName()}`,
+    title,
     description,
     alternates: {
       canonical: productUrl,
@@ -64,7 +71,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       types: { "text/markdown": `${productUrl}.md` },
     },
     openGraph: {
-      title: `${product.title} | ${storeName()}`,
+      title,
       description,
       url: productUrl,
       images: product.thumbnail ? [product.thumbnail] : [],

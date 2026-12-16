@@ -9,6 +9,7 @@ import Items from "@modules/order/components/items"
 import OnboardingCta from "@modules/order/components/onboarding-cta"
 import OrderDetails from "@modules/order/components/order-details"
 import ShippingDetails from "@modules/order/components/shipping-details"
+import { ProOrderExtra } from "@pro/order-extra"
 import PaymentDetails from "@modules/order/components/payment-details"
 import { HttpTypes } from "@medusajs/types"
 import { ProTrackEvent } from "@pro/track"
@@ -61,6 +62,7 @@ export default async function OrderCompletedTemplate({
           </Heading>
           <Items order={order} />
           <CartTotals totals={order} />
+          <ProOrderExtra orderId={order.id} />
           <ShippingDetails order={order} />
           <PaymentDetails order={order} />
           <Help />

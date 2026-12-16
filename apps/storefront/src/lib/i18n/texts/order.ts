@@ -37,6 +37,11 @@ const en = {
 
   // order completed
   thankYou: "Thank you!",
+  // digital products (order.metadata.cs_downloads)
+  downloads: "Your downloads",
+  downloadsHint: (n: number, date: string) => `Each link works ${n} times, until ${date}.`,
+  download: "Download",
+  downloadsPending: "Your download link will appear here once the payment is confirmed. Refresh the page in a moment.",
   placed: "Your order was placed successfully.",
   summary: "Summary",
 
@@ -92,6 +97,10 @@ const he: typeof en = {
   metaDescription: "הרכישה בוצעה בהצלחה",
 
   thankYou: "תודה!",
+  downloads: "ההורדות שלך",
+  downloadsHint: (n: number, date: string) => `כל קישור עובד ${n} פעמים, עד ${date}.`,
+  download: "הורדה",
+  downloadsPending: "קישור ההורדה יופיע כאן אחרי שהתשלום יאושר. רעננו את הדף בעוד רגע.",
   placed: "ההזמנה התקבלה בהצלחה.",
   summary: "סיכום",
 

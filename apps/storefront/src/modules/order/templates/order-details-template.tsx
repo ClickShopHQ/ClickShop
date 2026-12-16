@@ -14,10 +14,13 @@ import React from "react"
 
 type OrderDetailsTemplateProps = {
   order: HttpTypes.StoreOrder
+  /** server-rendered blocks under the items (the page passes the `src/pro` order slot) */
+  extra?: React.ReactNode
 }
 
 const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
   order,
+  extra = null,
 }) => {
   const t = orderTexts(useStoreLang())
   return (
@@ -38,6 +41,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
       >
         <OrderDetails order={order} showStatus />
         <Items order={order} />
+        {extra}
         <ShippingDetails order={order} />
         <OrderSummary order={order} />
         <Help />

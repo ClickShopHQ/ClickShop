@@ -1,4 +1,4 @@
-import { listProducts } from "@lib/data/products"
+import { upsellProducts } from "@lib/data/linked-products"
 import { getRegion } from "@lib/data/regions"
 import { HttpTypes } from "@medusajs/types"
 import Product from "../product-preview"
@@ -10,6 +10,10 @@ type RelatedProductsProps = {
   lang?: ProductLang
 }
 
+/**
+ * "You may also like": the products the owner linked to this one (product.metadata.cs_upsells, picked in the shop
+ * dashboard), else up to 4 other products from its category (lib/data/linked-products.ts).
+ */
 export default async function RelatedProducts({
   product,
   countryCode,
@@ -22,36 +26,14 @@ export default async function RelatedProducts({
     return null
   }
 
-  // edit this function to define your related products logic
-  const queryParams: HttpTypes.StoreProductListParams = {}
-  if (region?.id) {
-    queryParams.region_id = region.id
-  }
-  if (product.collection_id) {
-    queryParams.collection_id = [product.collection_id]
-  }
-  if (product.tags) {
-    queryParams.tag_id = product.tags
-      .map((t) => t.id)
-      .filter(Boolean) as string[]
-  }
-  queryParams.is_giftcard = false
-
-  const products = await listProducts({
-    queryParams,
-    countryCode,
-  }).then(({ response }) => {
-    return response.products.filter(
-      (responseProduct) => responseProduct.id !== product.id
-    )
-  })
+  const products = await upsellProducts(product, countryCode)
 
   if (!products.length) {
     return null
   }
 
   return (
-    <div className="product-page-constraint">
+    <div className="product-page-constraint" data-testid="upsell-products">
       <div className="flex flex-col items-center text-center mb-16">
         <span className="text-base-regular text-gray-600 mb-6">
           {t.related}

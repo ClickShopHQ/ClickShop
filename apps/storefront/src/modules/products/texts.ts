@@ -30,8 +30,8 @@ const en = {
   selectOptions: "Select Options",
   addToCart: "Add to cart",
   close: "Close",
-  related: "Related products",
-  relatedText: "You might also want to check out these products.",
+  related: "You may also like",
+  relatedText: "Products that go well with this one.",
   priceFrom: "From ",
   priceOriginal: "Original: ",
 }
@@ -58,8 +58,8 @@ const he: typeof en = {
   selectOptions: "בחירת אפשרויות",
   addToCart: "הוספה לסל",
   close: "סגירה",
-  related: "מוצרים קשורים",
-  relatedText: "אולי יעניינו אותך גם המוצרים האלה.",
+  related: "אולי יעניין אותך",
+  relatedText: "מוצרים שמתאימים לזה.",
   priceFrom: "החל מ-",
   priceOriginal: "במקום: ",
 }

@@ -23,6 +23,7 @@ import {
 import { HttpTypes } from "@medusajs/types"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
+import { shippingDone } from "@lib/util/needs-shipping"
 
 const Payment = ({
   cart,
@@ -64,7 +65,7 @@ const Payment = ({
   )
 
   const paymentReady =
-    (activeSession && (cart?.shipping_methods?.length ?? 0) !== 0) || paidByGiftcard
+    (activeSession && shippingDone(cart)) || paidByGiftcard
 
   const createQueryString = useCallback(
     (name: string, value: string) => {

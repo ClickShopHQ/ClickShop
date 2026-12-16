@@ -43,6 +43,7 @@ const en = {
 
   // delivery step
   delivery: "Delivery",
+  noDelivery: "Nothing in this order needs delivery.",
   shippingMethod: "Shipping method",
   shippingMethodHint: "How would you like you order delivered",
   pickUp: "Pick up your order",
@@ -141,6 +142,7 @@ const he: typeof en = {
   billingSameAsShipping: "כתובת החיוב זהה לכתובת המשלוח",
 
   delivery: "משלוח",
+  noDelivery: "אין בהזמנה הזו מוצרים למשלוח.",
   shippingMethod: "שיטת משלוח",
   shippingMethodHint: "איך תרצו לקבל את ההזמנה?",
   pickUp: "איסוף עצמי",
