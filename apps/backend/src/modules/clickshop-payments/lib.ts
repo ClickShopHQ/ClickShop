@@ -193,26 +193,32 @@ export function normaliseConfig(raw: any): ServiceConfig {
 
 /**
  * Caches one value for `ttlMs` (the service's config: at most 60 s, so a change in the service shows within a
- * minute). Concurrent callers share one fetch. A failed fetch is not cached.
+ * minute). Concurrent callers share one fetch. A failed fetch is not cached. `clear()` forgets the value AND any
+ * fetch already on its way: an answer that left before the clear can be the old one, so it is neither shared nor kept.
  */
 export function cached<T>(fetcher: () => Promise<T>, ttlMs: number, now: () => number = Date.now) {
   let value: { v: T; at: number } | null = null
   let inflight: Promise<T> | null = null
+  let generation = 0
   const get = async (): Promise<T> => {
     if (value && now() - value.at < ttlMs) return value.v
     if (inflight) return inflight
-    inflight = fetcher()
+    const gen = generation
+    const p: Promise<T> = fetcher()
       .then((v) => {
-        value = { v, at: now() }
+        if (gen === generation) value = { v, at: now() }
         return v
       })
       .finally(() => {
-        inflight = null
+        if (inflight === p) inflight = null
       })
-    return inflight
+    inflight = p
+    return p
   }
   const clear = () => {
+    generation++
     value = null
+    inflight = null
   }
   return { get, clear }
 }

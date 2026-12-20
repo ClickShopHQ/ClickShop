@@ -126,4 +126,44 @@ describe('config cache', () => {
     await expect(c.get()).rejects.toThrow('down')
     expect(await c.get()).toBe('ok')
   })
+
+  it('clear() also drops a fetch already in flight: its (possibly old) answer is neither shared nor kept', async () => {
+    const answers = ['old', 'new']
+    const resolvers: ((v: string) => void)[] = []
+    let calls = 0
+    const c = cached(
+      () =>
+        new Promise<string>((resolve) => {
+          const v = answers[calls++]
+          resolvers.push(() => resolve(v))
+        }),
+      60_000
+    )
+    const before = c.get() // started before the owner's save
+    c.clear() // the save
+    const after = c.get() // must start its own fetch, not join the old one
+    expect(calls).toBe(2)
+    resolvers[0]('')
+    resolvers[1]('')
+    expect(await before).toBe('old')
+    expect(await after).toBe('new')
+    // the old answer was not cached over the new one
+    expect(await c.get()).toBe('new')
+    expect(calls).toBe(2)
+  })
+
+  it('an old fetch finishing AFTER the new one does not overwrite the cache', async () => {
+    const resolvers: ((v: string) => void)[] = []
+    let calls = 0
+    const c = cached(() => new Promise<string>((resolve) => resolvers.push(resolve) && calls++), 60_000)
+    const before = c.get()
+    c.clear()
+    const after = c.get()
+    resolvers[1]('new')
+    expect(await after).toBe('new')
+    resolvers[0]('old')
+    expect(await before).toBe('old')
+    expect(await c.get()).toBe('new')
+    expect(calls).toBe(2)
+  })
 })

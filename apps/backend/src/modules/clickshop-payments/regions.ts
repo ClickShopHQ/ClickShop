@@ -28,6 +28,9 @@ export function planRegionLinks(regions: RegionRow[], config: ServiceConfig | nu
 export async function syncRegionLinks(container: any, client: ClickShopPaymentsClient): Promise<{ add: string[]; remove: string[] } | null> {
   let config: ServiceConfig | null
   try {
+    // always a FRESH read: the client caches the config for 60 s, and a stale "off" here would take back a link that
+    // was just added after the owner turned card payments on (another process may sync right after a settings save)
+    client.clearConfig()
     config = await client.config()
   } catch (e) {
     if (e instanceof ServiceError && e.unavailable) config = null

@@ -211,13 +211,15 @@ export async function middleware(incoming: NextRequest) {
   // (static files, the pro pages, the shop's pages), not only where the settings are read.
   const clean = withoutVisitorBypass(incoming)
   const request = clean.request
+
+  // Extension point (src/pro/middleware.ts): requests outside the shop's country routing. The plain store has none.
+  // First, before the file check below: an add-on may serve paths that look like files too.
+  const pro = await proMiddleware(request)
+  if (pro) return pro
+
   if (request.nextUrl.pathname.includes(".")) {
     return NextResponse.next(clean.init)
   }
-
-  // Extension point (src/pro/middleware.ts): pages outside the shop's country routing. The plain store has none.
-  const pro = proMiddleware(request)
-  if (pro) return pro
 
   const cacheIdCookie = request.cookies.get("_medusa_cache_id")
   const cacheId = cacheIdCookie?.value || crypto.randomUUID()
